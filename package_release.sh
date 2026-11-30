@@ -1,12 +1,12 @@
 #!/bin/zsh
-# Builds Skywarden.app and packages it for a GitHub release:
-#   dist/Skywarden-v<version>-macOS-arm64.dmg, .zip and SHA256SUMS.txt
-# Usage: ./package_release.sh 1.0
+# Builds Planetoid.app and packages it for a GitHub release:
+#   dist/Planetoid-v<version>-macOS-arm64.dmg, .zip and SHA256SUMS.txt
+# Usage: ./package_release.sh 1.1
 set -euo pipefail
 
 cd "$(dirname "$0")"
-VERSION="${1:-1.0}"
-NAME="Skywarden-v${VERSION}-macOS-arm64"
+VERSION="${1:-1.1}"
+NAME="Planetoid-v${VERSION}-macOS-arm64"
 
 ./bundle_app.sh
 
@@ -14,13 +14,13 @@ rm -rf dist
 mkdir -p dist
 
 # Zip (keeps the code signature and bundle structure intact)
-ditto -c -k --norsrc --keepParent "Skywarden.app" "dist/${NAME}.zip"
+ditto -c -k --norsrc --keepParent "Planetoid.app" "dist/${NAME}.zip"
 
 # Disk image with a drag-to-Applications layout
 STAGE="$(mktemp -d)"
-ditto --norsrc --noextattr "Skywarden.app" "$STAGE/Skywarden.app"
+ditto --norsrc --noextattr "Planetoid.app" "$STAGE/Planetoid.app"
 ln -s /Applications "$STAGE/Applications"
-hdiutil create -volname "Skywarden ${VERSION}" -srcfolder "$STAGE" -ov -format UDZO -fs HFS+ "dist/${NAME}.dmg" >/dev/null
+hdiutil create -volname "Planetoid ${VERSION}" -srcfolder "$STAGE" -ov -format UDZO -fs HFS+ "dist/${NAME}.dmg" >/dev/null
 rm -rf "$STAGE"
 
 (cd dist && shasum -a 256 "${NAME}.dmg" "${NAME}.zip" > SHA256SUMS.txt)

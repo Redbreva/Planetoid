@@ -1,6 +1,6 @@
 import AppKit
 import simd
-import SkywardenCore
+import PlanetoidCore
 
 @inline(__always) func v2(_ v: Vec2) -> SIMD2<Float> { SIMD2(Float(v.x), Float(v.y)) }
 
@@ -791,7 +791,7 @@ final class GameScene {
         }
         h.text("M  mute    G  display mode    F  full screen    Esc  pause", x: W / 2, y: 22 * s, size: 14 * s, style: .body,
                align: .center, color: color(0.5, 0.56, 0.6), tracking: 1 * s)
-        h.text("v1.0", x: W - 20 * s, y: 22 * s, size: 13 * s, style: .mono, align: .right, color: color(0.4, 0.45, 0.5))
+        h.text("v1.1", x: W - 20 * s, y: 22 * s, size: 13 * s, style: .mono, align: .right, color: color(0.4, 0.45, 0.5))
     }
 
     private func drawLegend(into h: inout SpriteBatch, W: Float, y: Float, s: Float) {

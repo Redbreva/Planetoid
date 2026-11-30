@@ -1,4 +1,4 @@
-# SKYWARDEN
+# PLANETOID
 
 An original planet-defence shooter for macOS, in the spirit of the scrolling 8-bit home-micro shooters of the
 early 1980s but built to current standards: Retina Metal rendering with HDR bloom, dynamic lighting, particle
@@ -39,7 +39,7 @@ the top of the sky turns into a husk. Lose every colonist and the planet breaks 
   original vector designs drawn with Core Graphics at high resolution.
 - **Sound**: a real-time chip synthesiser (square waves and LFSR noise) with filtering and reverb. It plays
   laser chirps, abduction warbles, smart-bomb blasts, hyperspace sweeps, an original title theme and jingles.
-- **High scores**: top 8 with initials, saved to `~/Library/Application Support/Skywarden/highscores.json`.
+- **High scores**: top 8 with initials, saved to `~/Library/Application Support/Planetoid/highscores.json`.
 
 ## Controls
 
@@ -56,12 +56,12 @@ Also: `M` mute, `G` display mode, `F` (or `⌃⌘F`) full screen.
 
 ## Installing a release
 
-1. Download `Skywarden-v1.0-macOS-arm64.dmg` (or the `.zip`) from the
+1. Download `Planetoid-v1.1-macOS-arm64.dmg` (or the `.zip`) from the
    [Releases](https://github.com/Redbreva/Planetoid/releases) page. It needs a Mac with Apple silicon and macOS 14 or later.
-2. Open the disk image and drag **Skywarden** into **Applications**.
+2. Open the disk image and drag **Planetoid** into **Applications**.
 3. The app is ad-hoc signed, not notarised, so macOS blocks it the first time. Try to open it once, then go to
    **System Settings → Privacy & Security** and click **Open Anyway**. Or run
-   `xattr -dr com.apple.quarantine /Applications/Skywarden.app` in Terminal.
+   `xattr -dr com.apple.quarantine /Applications/Planetoid.app` in Terminal.
 
 ## Building and running
 
@@ -69,7 +69,7 @@ Needs macOS 14 or later and Xcode (Swift 5.10+).
 
 ```zsh
 ./bundle_app.sh
-open Skywarden.app
+open Planetoid.app
 ```
 
 Run the tests (wrap-around maths, terrain, lasers, hives, abductions, husks, rescues, smart bombs, wave bonus):
@@ -81,23 +81,23 @@ swift test
 Render the screenshot set without opening a window:
 
 ```zsh
-.build/release/SkywardenApp --snapshot snapshots
+.build/release/PlanetoidApp --snapshot snapshots
 ```
 
 Make release packages (DMG, zip, checksums in `dist/`):
 
 ```zsh
-./package_release.sh 1.0
+./package_release.sh 1.1
 ```
 
 ## Layout
 
 | Path | What |
 |---|---|
-| `Sources/SkywardenCore/World.swift` | Wrap-around ground profile and distance field |
-| `Sources/SkywardenCore/Game.swift` | Ship, lasers, enemies, colonists, waves and scoring |
-| `Sources/SkywardenApp/Renderer.swift`, `Shaders.swift` | Metal pipeline and shaders |
-| `Sources/SkywardenApp/Art.swift`, `Atlas.swift`, `IconRenderer.swift` | Procedural sprite art, glyphs, app icon |
-| `Sources/SkywardenApp/GameScene.swift`, `Effects.swift`, `Batch.swift` | Screens, camera, scanner, HUD, particles |
-| `Sources/SkywardenApp/Audio.swift` | Chip synthesiser and music |
-| `Sources/SkywardenApp/Input.swift`, `main.swift` | Keyboard, mouse, trackpad, controllers, window |
+| `Sources/PlanetoidCore/World.swift` | Wrap-around ground profile and distance field |
+| `Sources/PlanetoidCore/Game.swift` | Ship, lasers, enemies, colonists, waves and scoring |
+| `Sources/PlanetoidApp/Renderer.swift`, `Shaders.swift` | Metal pipeline and shaders |
+| `Sources/PlanetoidApp/Art.swift`, `Atlas.swift`, `IconRenderer.swift` | Procedural sprite art, glyphs, app icon |
+| `Sources/PlanetoidApp/GameScene.swift`, `Effects.swift`, `Batch.swift` | Screens, camera, scanner, HUD, particles |
+| `Sources/PlanetoidApp/Audio.swift` | Chip synthesiser and music |
+| `Sources/PlanetoidApp/Input.swift`, `main.swift` | Keyboard, mouse, trackpad, controllers, window |

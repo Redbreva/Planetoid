@@ -1,7 +1,7 @@
 import AppKit
 import CoreHaptics
 import GameController
-import SkywardenCore
+import PlanetoidCore
 import simd
 
 enum InputDevice {

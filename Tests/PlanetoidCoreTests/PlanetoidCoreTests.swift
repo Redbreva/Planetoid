@@ -1,5 +1,5 @@
 import XCTest
-@testable import SkywardenCore
+@testable import PlanetoidCore
 
 final class WorldTests: XCTestCase {
     static let world = World()

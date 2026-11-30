@@ -1,10 +1,10 @@
 import AppKit
 import ImageIO
 import Metal
-import SkywardenCore
+import PlanetoidCore
 import UniformTypeIdentifiers
 
-/// Renders staged scenes to PNG files without opening a window (`SkywardenApp --snapshot <dir>`).
+/// Renders staged scenes to PNG files without opening a window (`PlanetoidApp --snapshot <dir>`).
 enum Snapshot {
     static func run(outputDirectory: String) {
         guard let device = MTLCreateSystemDefaultDevice(), let renderer = Renderer(device: device) else {

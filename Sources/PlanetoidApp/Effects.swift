@@ -1,6 +1,6 @@
 import Foundation
 import simd
-import SkywardenCore
+import PlanetoidCore
 
 struct Particle {
     var p: SIMD2<Float>

@@ -12,7 +12,7 @@ public struct HighScoreEntry: Codable, Sendable, Equatable {
     }
 }
 
-/// Top-8 table stored as JSON in Application Support/Skywarden.
+/// Top-8 table stored as JSON in Application Support/Planetoid.
 public final class HighScoreStore {
     public static let capacity = 8
     public private(set) var entries: [HighScoreEntry]
@@ -44,7 +44,7 @@ public final class HighScoreStore {
         guard let base = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first else {
             return nil
         }
-        return base.appendingPathComponent("Skywarden", isDirectory: true).appendingPathComponent("highscores.json")
+        return base.appendingPathComponent("Planetoid", isDirectory: true).appendingPathComponent("highscores.json")
     }
 
     public func qualifies(_ score: Int) -> Bool {

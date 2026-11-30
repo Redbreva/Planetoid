@@ -2,23 +2,23 @@
 import PackageDescription
 
 let package = Package(
-    name: "Skywarden",
+    name: "Planetoid",
     platforms: [
         .macOS(.v14)
     ],
     products: [
-        .library(name: "SkywardenCore", targets: ["SkywardenCore"]),
-        .executable(name: "SkywardenApp", targets: ["SkywardenApp"])
+        .library(name: "PlanetoidCore", targets: ["PlanetoidCore"]),
+        .executable(name: "PlanetoidApp", targets: ["PlanetoidApp"])
     ],
     targets: [
         .target(
-            name: "SkywardenCore",
-            path: "Sources/SkywardenCore"
+            name: "PlanetoidCore",
+            path: "Sources/PlanetoidCore"
         ),
         .executableTarget(
-            name: "SkywardenApp",
-            dependencies: ["SkywardenCore"],
-            path: "Sources/SkywardenApp",
+            name: "PlanetoidApp",
+            dependencies: ["PlanetoidCore"],
+            path: "Sources/PlanetoidApp",
             linkerSettings: [
                 .linkedFramework("AppKit"),
                 .linkedFramework("Metal"),
@@ -29,9 +29,9 @@ let package = Package(
             ]
         ),
         .testTarget(
-            name: "SkywardenCoreTests",
-            dependencies: ["SkywardenCore"],
-            path: "Tests/SkywardenCoreTests"
+            name: "PlanetoidCoreTests",
+            dependencies: ["PlanetoidCore"],
+            path: "Tests/PlanetoidCoreTests"
         )
     ]
 )

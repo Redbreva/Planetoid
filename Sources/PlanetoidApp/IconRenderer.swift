@@ -3,7 +3,7 @@ import CoreGraphics
 import ImageIO
 import UniformTypeIdentifiers
 
-/// Draws the 1024px app icon from the game's own art (`SkywardenApp --icon <file.png>`).
+/// Draws the 1024px app icon from the game's own art (`PlanetoidApp --icon <file.png>`).
 enum IconRenderer {
     static func write(to path: String) {
         let size = 1024

@@ -2,7 +2,7 @@ import AppKit
 import CoreGraphics
 import CoreText
 
-/// Original sprite art for SKYWARDEN, drawn procedurally so it stays crisp at any resolution.
+/// Original sprite art for PLANETOID, drawn procedurally so it stays crisp at any resolution.
 /// Every design is drawn in its own design space (y up) and scaled into the atlas cell.
 enum Art {
     typealias Add = (_ name: String, _ w: Int, _ h: Int, _ design: CGSize?, _ draw: @escaping (CGContext) -> Void) -> Void
@@ -504,7 +504,7 @@ enum Art {
 
     static func drawLogo(_ ctx: CGContext) {
         let font = CTFontCreateWithName("AvenirNextCondensed-Heavy" as CFString, 210, nil)
-        let attr = NSAttributedString(string: "SKYWARDEN", attributes: [
+        let attr = NSAttributedString(string: "PLANETOID", attributes: [
             NSAttributedString.Key(kCTFontAttributeName as String): font,
             NSAttributedString.Key(kCTKernAttributeName as String): 18
         ])

@@ -98,7 +98,7 @@ final class AudioEngine {
             try engine.start()
             running = true
         } catch {
-            NSLog("Skywarden: audio unavailable: \(error)")
+            NSLog("Planetoid: audio unavailable: \(error)")
         }
     }
 
@@ -506,7 +506,7 @@ struct Song {
         return (octave + 1) * 12 + semis
     }
 
-    // An original theme for SKYWARDEN: a soaring G-minor line over driving octaves.
+    // An original theme for PLANETOID: a soaring G-minor line over driving octaves.
     static let title: Song = {
         let lead = """
         G5 - - D5 G5 - Bb5 - A5 - G5 - F5 - D5 - | Eb5 - - Bb4 Eb5 - G5 - F5 - Eb5 - D5 - - - |
