@@ -54,6 +54,15 @@ the top of the sky turns into a husk. Lose every colonist and the planet breaks 
 
 Also: `M` mute, `G` display mode, `F` (or `⌃⌘F`) full screen.
 
+## Installing a release
+
+1. Download `Skywarden-v1.0-macOS-arm64.dmg` (or the `.zip`) from the
+   [Releases](https://github.com/Redbreva/Planetoid/releases) page. It needs a Mac with Apple silicon and macOS 14 or later.
+2. Open the disk image and drag **Skywarden** into **Applications**.
+3. The app is ad-hoc signed, not notarised, so macOS blocks it the first time. Try to open it once, then go to
+   **System Settings → Privacy & Security** and click **Open Anyway**. Or run
+   `xattr -dr com.apple.quarantine /Applications/Skywarden.app` in Terminal.
+
 ## Building and running
 
 Needs macOS 14 or later and Xcode (Swift 5.10+).
