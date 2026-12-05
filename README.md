@@ -65,26 +65,28 @@ Also: `M` mute, `G` display mode, `F` (or `⌃⌘F`) full screen.
 
 ## Building and running
 
+Everything builds outside iCloud Drive, in `~/Developer/Builds/Planetoid` (`PLANETOID_BUILD_DIR` to change it).
+
 Needs macOS 14 or later and Xcode (Swift 5.10+).
 
 ```zsh
 ./bundle_app.sh
-open Planetoid.app
+open ~/Developer/Builds/Planetoid/Planetoid.app
 ```
 
 Run the tests (wrap-around maths, terrain, lasers, hives, abductions, husks, rescues, smart bombs, wave bonus):
 
 ```zsh
-swift test
+./run_tests.sh
 ```
 
 Render the screenshot set without opening a window:
 
 ```zsh
-.build/release/PlanetoidApp --snapshot snapshots
+~/Developer/Builds/Planetoid/.build/release/PlanetoidApp --snapshot ~/Developer/Builds/Planetoid/snapshots
 ```
 
-Make release packages (DMG, zip, checksums in `dist/`):
+Make release packages (DMG, zip, checksums in `~/Developer/Builds/Planetoid/dist/`):
 
 ```zsh
 ./package_release.sh 1.1

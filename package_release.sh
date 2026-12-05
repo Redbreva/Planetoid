@@ -1,28 +1,30 @@
 #!/bin/zsh
 # Builds Planetoid.app and packages it for a GitHub release:
-#   dist/Planetoid-v<version>-macOS-arm64.dmg, .zip and SHA256SUMS.txt
+#   ~/Developer/Builds/Planetoid/dist/Planetoid-v<version>-macOS-arm64.dmg, .zip and SHA256SUMS-v<version>.txt
 # Usage: ./package_release.sh 1.1
+# Outside iCloud Drive (PLANETOID_BUILD_DIR to change it), as bundle_app.sh builds.
 set -euo pipefail
 
 cd "$(dirname "$0")"
 VERSION="${1:-1.1}"
 NAME="Planetoid-v${VERSION}-macOS-arm64"
+BUILD_DIR="${PLANETOID_BUILD_DIR:-$HOME/Developer/Builds/Planetoid}"
+DIST="$BUILD_DIR/dist"
+APP="$BUILD_DIR/Planetoid.app"
 
 ./bundle_app.sh
 
-rm -rf dist
-mkdir -p dist
+mkdir -p "$DIST"
+rm -f "$DIST/${NAME}.zip" "$DIST/${NAME}.dmg" "$DIST/SHA256SUMS-v${VERSION}.txt"
 
-# Zip (keeps the code signature and bundle structure intact)
-ditto -c -k --norsrc --keepParent "Planetoid.app" "dist/${NAME}.zip"
+(cd "$BUILD_DIR" && ditto -c -k --norsrc --keepParent "Planetoid.app" "$DIST/${NAME}.zip")
 
-# Disk image with a drag-to-Applications layout
 STAGE="$(mktemp -d)"
-ditto --norsrc --noextattr "Planetoid.app" "$STAGE/Planetoid.app"
+ditto --norsrc --noextattr "$APP" "$STAGE/Planetoid.app"
 ln -s /Applications "$STAGE/Applications"
-hdiutil create -volname "Planetoid ${VERSION}" -srcfolder "$STAGE" -ov -format UDZO -fs HFS+ "dist/${NAME}.dmg" >/dev/null
+hdiutil create -volname "Planetoid ${VERSION}" -srcfolder "$STAGE" -ov -format UDZO -fs HFS+ "$DIST/${NAME}.dmg" >/dev/null
 rm -rf "$STAGE"
 
-(cd dist && shasum -a 256 "${NAME}.dmg" "${NAME}.zip" > SHA256SUMS.txt)
-ls -l dist
-cat dist/SHA256SUMS.txt
+(cd "$DIST" && shasum -a 256 "${NAME}.dmg" "${NAME}.zip" > "SHA256SUMS-v${VERSION}.txt")
+ls -l "$DIST"
+cat "$DIST/SHA256SUMS-v${VERSION}.txt"
