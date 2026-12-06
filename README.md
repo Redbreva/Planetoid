@@ -1,4 +1,4 @@
-# PLANETOID
+# Planetoid — v1.1
 
 An original planet-defence shooter for macOS, in the spirit of the scrolling 8-bit home-micro shooters of the
 early 1980s but built to current standards: Retina Metal rendering with HDR bloom, dynamic lighting, particle
@@ -8,10 +8,27 @@ Patrol a planet whose surface wraps all the way round. Snatcher craft drop from 
 away. Shoot a snatcher and its colonist falls, so catch them before they hit the ground. A snatcher that reaches
 the top of the sky turns into a husk. Lose every colonist and the planet breaks apart.
 
-![Title](docs/00_title.png)
-![Combat](docs/03_combat.png)
+## Gallery
 
-## Features
+| Title screen | Combat |
+|---|---|
+| ![Title screen](docs/00_title.png) | ![Combat](docs/03_combat.png) |
+
+## Downloads
+
+| Release | What | Files |
+|---|---|---|
+| **v1.1** | Current version (this code) | `Planetoid-v1.1-macOS-arm64.dmg`, `Planetoid-v1.1-macOS-arm64.zip` |
+| **v1.0** | First release, as Skywarden | `Skywarden-v1.0-macOS-arm64.dmg`, `Skywarden-v1.0-macOS-arm64.zip` |
+
+1. Download `Planetoid-v1.1-macOS-arm64.dmg` (or the `.zip`) from the
+   [Releases](https://github.com/Redbreva/Planetoid/releases) page. It needs a Mac with Apple silicon and macOS 14 or later.
+2. Open the disk image and drag **Planetoid** into **Applications**.
+3. The app is ad-hoc signed, not notarised, so macOS blocks it the first time. Try to open it once, then go to
+   **System Settings → Privacy & Security** and click **Open Anyway**. Or run
+   `xattr -dr com.apple.quarantine /Applications/Planetoid.app` in Terminal.
+
+## Key Features
 
 - **Original enemies**:
 
@@ -54,16 +71,13 @@ the top of the sky turns into a husk. Lose every colonist and the planet breaks 
 
 Also: `M` mute, `G` display mode, `F` (or `⌃⌘F`) full screen.
 
-## Installing a release
+## User Guide
 
-1. Download `Planetoid-v1.1-macOS-arm64.dmg` (or the `.zip`) from the
-   [Releases](https://github.com/Redbreva/Planetoid/releases) page. It needs a Mac with Apple silicon and macOS 14 or later.
-2. Open the disk image and drag **Planetoid** into **Applications**.
-3. The app is ad-hoc signed, not notarised, so macOS blocks it the first time. Try to open it once, then go to
-   **System Settings → Privacy & Security** and click **Open Anyway**. Or run
-   `xattr -dr com.apple.quarantine /Applications/Planetoid.app` in Terminal.
+The illustrated user guide, `Planetoid_UserGuide.pdf`, is packed beside the app in the release downloads (from the next release on).
 
-## Building and running
+It is built from `docs/guide/Planetoid_UserGuide.md` by `python3 docs/guide/build_guide.py` (it needs `wordcraft-cli`, and Swift to check the page layout). Edit the Markdown, not the PDF: the PDF is not kept in the repository, and `./package_release.sh` rebuilds it.
+
+## Building & Testing
 
 Everything builds outside iCloud Drive, in `~/Developer/Builds/Planetoid` (`PLANETOID_BUILD_DIR` to change it).
 
@@ -92,7 +106,7 @@ Make release packages (DMG, zip, checksums in `~/Developer/Builds/Planetoid/dist
 ./package_release.sh 1.1
 ```
 
-## Layout
+## Project Structure
 
 | Path | What |
 |---|---|
@@ -103,7 +117,3 @@ Make release packages (DMG, zip, checksums in `~/Developer/Builds/Planetoid/dist
 | `Sources/PlanetoidApp/GameScene.swift`, `Effects.swift`, `Batch.swift` | Screens, camera, scanner, HUD, particles |
 | `Sources/PlanetoidApp/Audio.swift` | Chip synthesiser and music |
 | `Sources/PlanetoidApp/Input.swift`, `main.swift` | Keyboard, mouse, trackpad, controllers, window |
-
-## User Guide
-
-The illustrated user guide, `Planetoid_UserGuide.pdf`, is packed beside the app in the release downloads (from the next release on). The guide is built from `docs/guide/Planetoid_UserGuide.md` by `python3 docs/guide/build_guide.py` (it needs `wordcraft-cli`, and Swift to check the page layout): the PDF is not kept in the repository, and `./package_release.sh` rebuilds it.
