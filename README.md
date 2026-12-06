@@ -103,3 +103,7 @@ Make release packages (DMG, zip, checksums in `~/Developer/Builds/Planetoid/dist
 | `Sources/PlanetoidApp/GameScene.swift`, `Effects.swift`, `Batch.swift` | Screens, camera, scanner, HUD, particles |
 | `Sources/PlanetoidApp/Audio.swift` | Chip synthesiser and music |
 | `Sources/PlanetoidApp/Input.swift`, `main.swift` | Keyboard, mouse, trackpad, controllers, window |
+
+## User Guide
+
+The illustrated user guide, `Planetoid_UserGuide.pdf`, is packed beside the app in the release downloads (from the next release on). The guide is built from `docs/guide/Planetoid_UserGuide.md` by `python3 docs/guide/build_guide.py` (it needs `wordcraft-cli`, and Swift to check the page layout): the PDF is not kept in the repository, and `./package_release.sh` rebuilds it.

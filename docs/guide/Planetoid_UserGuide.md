@@ -1,0 +1,96 @@
+---
+title: Planetoid
+subtitle: An original planet-defence shooter for macOS, version 1.1
+cover: ../11_micro.png
+cover_alt: 8-Colour Micro mode
+palette: 5D1F2E 9E3A52 F7E2E8
+---
+An original planet-defence shooter for macOS, in the spirit of the scrolling 8-bit home-micro shooters of the early 1980s, built in Swift with AppKit, Metal, AVFoundation, GameController and CoreHaptics — zero external dependencies.
+
+You patrol a planet whose surface wraps all the way round, while snatcher craft drop from orbit to carry the colonists away. Shoot a snatcher and catch its colonist before they hit the ground: lose every colonist and the planet breaks apart. Play in the chunky 8-Colour Micro mode, or switch at any time to Modern HD or an Arcade CRT.
+
+# Gallery
+
+| ![Title screen](../00_title.png) | ![Combat](../03_combat.png) |
+|---|---|
+
+# Features
+- **Original enemies**:
+
+| Enemy      | Points | Behaviour                           |
+|---|---|---|
+| **Snatchers**  | 150        | Hunt colonists, fire at you             |
+| **Husks**      | 150        | Erratic and relentless                  |
+| **Minelayers** | 250        | Leave drifting mines                    |
+| **Hives**      | 1000       | Burst into **stingers** (150) when shot |
+| **Hunters**    | 200        | Arrive if you take too long over a wave |
+- **Rules**: ten colonists. Catch a falling colonist for 500, then set them down for another 500. The colonist bonus is paid at the end of each wave. Smart bombs clear the screen and hyperspace jumps you to a random spot. You get an extra ship and smart bomb every 10,000. Every fifth wave lands new colonists and rebuilds a destroyed planet.
+- **Long-range scanner** across the top, centred on your ship, shows the whole planet: terrain, colonists, every enemy and your current view.
+- **Renderer** (Metal, everything drawn in code):
+  - Wrap-around distance-field terrain with strata and a glowing outline.
+  - Parallax ranges, stars and a moon.
+  - Colour-cycling laser streaks and dynamic lights.
+  - HDR bloom with ACES tone mapping.
+  - Three display modes (G): **Modern HD**, **Arcade CRT** and **8-Colour Micro**.
+- **Art**: the interceptor, colonists, snatchers, husks, minelayers, mines, hives, stingers and hunters are original vector designs drawn with Core Graphics at high resolution.
+- **Sound**: a real-time chip synthesiser (square waves and LFSR noise) with filtering and reverb. It plays laser chirps, abduction warbles, smart-bomb blasts, hyperspace sweeps, an original title theme and jingles.
+- **High scores**: top 8 with initials, saved to `~/Library/Application Support/Planetoid/highscores.json`.
+
+# Controls
+
+| Action | Keyboard | Mouse / trackpad | DualSense | Xbox |
+|---|---|---|---|---|
+| Turn and thrust | ← / → or A / D | Pointer left or right of centre | Left stick or D-pad | Left stick or D-pad |
+| Climb and dive | ↑ / ↓ or W / S | Pointer height | Left stick or D-pad | Left stick or D-pad |
+| Fire | Space, Return or J | Click and hold | R2, ✕, □ or R1 | RT, A, X or RB |
+| Smart bomb | Shift or B | Right click / two-finger click | L2 or ○ | LT or B |
+| Hyperspace | H, X or Tab | Force Click or middle button | △ or L1 | Y or LB |
+| Pause | Esc or P |  | Options | Menu |
+
+Also: M mute, G display mode, F (or ⌃⌘F) full screen.
+
+# Installing a release
+1. Download Planetoid-v1.1-macOS-arm64.dmg (or the .zip) from the [Releases](https://github.com/Redbreva/Planetoid/releases) page. It needs a Mac with Apple silicon and macOS 14 or later.
+2. Open the disk image and drag **Planetoid** into **Applications**.
+3. The app is ad-hoc signed, not notarised, so macOS blocks it the first time. Try to open it once, then go to **System Settings → Privacy & Security** and click **Open Anyway**. Or run `xattr -dr com.apple.quarantine /Applications/Planetoid.app` in Terminal.
+
+# Building and running
+
+Everything builds outside iCloud Drive, in `~/Developer/Builds/Planetoid` (`PLANETOID_BUILD_DIR` to change it).
+
+Needs macOS 14 or later and Xcode (Swift 5.10+).
+
+```
+./bundle_app.sh
+open ~/Developer/Builds/Planetoid/Planetoid.app
+```
+
+Run the tests (wrap-around maths, terrain, lasers, hives, abductions, husks, rescues, smart bombs, wave bonus):
+
+```
+./run_tests.sh
+```
+
+Render the screenshot set without opening a window:
+
+```
+~/Developer/Builds/Planetoid/.build/release/PlanetoidApp --snapshot ~/Developer/Builds/Planetoid/snapshots
+```
+
+Make release packages (DMG, zip, checksums in `~/Developer/Builds/Planetoid/dist/`):
+
+```
+./package_release.sh 1.1
+```
+
+# Layout
+
+| Path | What |
+|---|---|
+| `Sources/PlanetoidCore/World.swift` | Wrap-around ground profile and distance field |
+| `Sources/PlanetoidCore/Game.swift` | Ship, lasers, enemies, colonists, waves and scoring |
+| `Sources/PlanetoidApp/Renderer.swift`, `Shaders.swift` | Metal pipeline and shaders |
+| `Sources/PlanetoidApp/Art.swift`, `Atlas.swift`, `IconRenderer.swift` | Procedural sprite art, glyphs, app icon |
+| `Sources/PlanetoidApp/GameScene.swift`, `Effects.swift`, `Batch.swift` | Screens, camera, scanner, HUD, particles |
+| `Sources/PlanetoidApp/Audio.swift` | Chip synthesiser and music |
+| `Sources/PlanetoidApp/Input.swift`, `main.swift` | Keyboard, mouse, trackpad, controllers, window |
