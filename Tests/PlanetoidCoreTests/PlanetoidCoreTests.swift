@@ -53,6 +53,32 @@ final class GameTests: XCTestCase {
         XCTAssertLessThan(World.delta(x0, g.ship.position.x), 0)
     }
 
+    func testOppositeFlickBrakesBeforeTurning() {
+        let g = newGame()
+        // Build strong rightward velocity.
+        for _ in 0..<90 { g.step(InputState(move: Vec2(1, 0)), dt: 1.0 / 120) }
+        XCTAssertEqual(g.ship.facing, 1)
+        XCTAssertGreaterThan(g.ship.velocityX, 380)
+
+        // Flick left (~0.25s): air-brakes smoothly to 0 while still facing right.
+        for _ in 0..<30 { g.step(InputState(move: Vec2(-1, 0)), dt: 1.0 / 120) }
+        XCTAssertEqual(g.ship.facing, 1)
+        XCTAssertEqual(g.ship.velocityX, 0, accuracy: 1e-6)
+
+        // Release stick back to neutral: stays stopped facing right so you can shoot ahead.
+        for _ in 0..<20 { g.step(InputState(move: .zero), dt: 1.0 / 120) }
+        XCTAssertEqual(g.ship.facing, 1)
+        XCTAssertEqual(g.ship.velocityX, 0, accuracy: 1e-6)
+
+        // Now push left deliberately from rest: flips immediately; and holding opposite continuously also flips after grace pause.
+        g.step(InputState(move: Vec2(-1, 0)), dt: 1.0 / 120)
+        XCTAssertEqual(g.ship.facing, -1)
+        for _ in 0..<80 { g.step(InputState(move: Vec2(-1, 0)), dt: 1.0 / 120) }
+        for _ in 0..<70 { g.step(InputState(move: Vec2(1, 0)), dt: 1.0 / 120) }
+        XCTAssertEqual(g.ship.facing, 1)
+        XCTAssertGreaterThan(g.ship.velocityX, 0)
+    }
+
     func testShipCannotGoBelowGround() {
         let g = newGame()
         for _ in 0..<600 { g.step(InputState(move: Vec2(0, -1)), dt: 1.0 / 120) }

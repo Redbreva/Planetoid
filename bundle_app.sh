@@ -21,8 +21,8 @@ if [[ ! -x "$BIN_PATH" ]]; then
 fi
 
 APP_NAME="Planetoid.app"
-VERSION="1.1.0"
-BUILD_NUM="2"
+VERSION="1.2.0"
+BUILD_NUM="3"
 
 WORK="$(mktemp -d)"
 APP="$WORK/$APP_NAME"
@@ -76,7 +76,7 @@ cat > "$APP/Contents/Info.plist" <<PLIST
     <key>NSHighResolutionCapable</key>
     <true/>
     <key>NSHumanReadableCopyright</key>
-    <string>An original planet-defence shooter in the classic 8-bit style.</string>
+    <string>A native macOS remake of the Acornsoft BBC Micro and arcade classic Planetoid (Defender).</string>
     <key>GCSupportedGameControllers</key>
     <array>
         <dict>

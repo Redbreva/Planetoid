@@ -23,20 +23,23 @@ public final class World {
         let n = Int(World.width / World.step)
         // Periodic value noise so the ground joins up all the way round.
         func periodicNoise(_ knots: Int) -> [Double] { (0..<knots).map { _ in rng.unit() } }
-        let k1 = periodicNoise(24), k2 = periodicNoise(70), k3 = periodicNoise(180)
+        let kEnv = periodicNoise(10), kPeak = periodicNoise(32), kCrag = periodicNoise(110), kTooth = periodicNoise(260)
         func sample(_ knots: [Double], _ x: Double) -> Double {
             let u = x / World.width * Double(knots.count)
             let i = Int(u.rounded(.down))
             let f = u - Double(i)
-            let t = (1 - cos(f * .pi)) / 2
-            return knots[i % knots.count] * (1 - t) + knots[(i + 1) % knots.count] * t
+            return knots[i % knots.count] * (1 - f) + knots[(i + 1) % knots.count] * f
         }
         var h = [Double](repeating: 0, count: n)
         for i in 0..<n {
             let x = Double(i) * World.step
-            let ridge = pow(sample(k1, x), 1.6)
-            h[i] = 34 + 130 * ridge + 34 * (sample(k2, x) - 0.5) + 10 * (sample(k3, x) - 0.5)
-            h[i] = max(22, min(180, h[i]))
+            let rawEnv = sample(kEnv, x)
+            let env = rawEnv < 0.35 ? 0.08 + rawEnv * 0.45 : 0.45 + (rawEnv - 0.35) * 0.85
+            let spire = pow(1.0 - abs(2.0 * sample(kPeak, x) - 1.0), 1.35)
+            let crag = (sample(kCrag, x) - 0.5) * (24.0 + 42.0 * env)
+            let tooth = (sample(kTooth, x) - 0.5) * 14.0
+            let height = 28.0 + 185.0 * env * spire + crag + tooth
+            h[i] = max(26.0, min(245.0, height))
         }
         heights = h
 

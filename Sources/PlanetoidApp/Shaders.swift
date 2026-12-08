@@ -164,6 +164,36 @@ fragment float4 terrainFragment(FSOut in [[stage_in]],
                                 texture2d<float> sdfTex [[texture(0)]],
                                 sampler s [[sampler(0)]]) {
     float2 w = float2(u.cam.x + (in.uv.x - 0.5) * u.cam.z, u.cam.y + (0.5 - in.uv.y) * u.cam.w);
+    if (u.cave.w > 0.5) {
+        // Authentic 1982 BBC Micro / arcade Planetoid: jet-black space, calm sparse 1-pixel stars, bright orange ridgeline.
+        float2 wq = floor(w / 2.5) * 2.5 + 1.25;
+        float t = u.params.x;
+        float3 col = float3(0.0);
+        if (wq.y < 535.0) {
+            float2 starCoord = float2(wq.x - u.cam.x * 0.92, wq.y) / 14.0;
+            float2 sp = floor(starCoord);
+            float2 sf = fract(starCoord);
+            float sh = hash21(sp + 9.3);
+            if (sh < 0.0045 && abs(sf.x - 0.5) < 0.14 && abs(sf.y - 0.5) < 0.14) {
+                float tw = step(0.15, sin(t * (1.8 + sh * 40.0) + sh * 80.0) * 0.5 + 0.65);
+                float3 scol = sh < 0.0014 ? float3(0.25, 0.92, 1.0)
+                            : (sh < 0.0030 ? float3(1.0, 0.92, 0.35) : float3(1.0));
+                col = scol * tw;
+            }
+        }
+        if (u.level.w > 0.5) {
+            float2 rp = floor(wq / 6.0 + float2(t * 2.0, 0.0));
+            if (hash21(rp + 2.7) > 0.985 && wq.y < 320.0) {
+                col = float3(1.0, 0.52, 0.08);
+            }
+            return float4(col, 1.0);
+        }
+        float dRetro = sdfAt(sdfTex, s, wq, u);
+        if (dRetro <= 0.0) {
+            col = dRetro > -4.5 ? float3(1.0, 0.56, 0.08) : float3(0.0);
+        }
+        return float4(col, 1.0);
+    }
     float4 f = sdfTex.sample(s, fieldUV(w, u));
     float d = f.r;
     float enclosed = 0.0;
@@ -388,11 +418,6 @@ fragment float4 compositeFragment(FSOut in [[stage_in]],
     }
 
     float2 suv = uv;
-    if (mode == 2) {
-        // Micro mode: chunky wide pixels like an 8-colour home computer screen.
-        float2 grid = float2(320.0, 256.0);
-        suv = (floor(uv * grid) + 0.5) / grid;
-    }
 
     float3 col;
     if (mode == 0) {
@@ -404,19 +429,14 @@ fragment float4 compositeFragment(FSOut in [[stage_in]],
     } else {
         col = scene.sample(s, suv).rgb;
     }
-    float3 bl = bloom.sample(s, suv).rgb;
-    col += bl * u.a.y;
+    if (mode != 2) {
+        float3 bl = bloom.sample(s, suv).rgb;
+        col += bl * u.a.y;
+    }
     col += u.flash.rgb;
 
     if (mode == 2) {
-        col = aces(col * 1.2);
-        // Ordered dither down to the eight primary colours.
-        int2 pp = int2(floor(uv * float2(320.0, 256.0)));
-        const float bayer[16] = { 0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5 };
-        float th = (bayer[(pp.y & 3) * 4 + (pp.x & 3)] + 0.5) / 16.0;
-        float3 sat = clamp(col + (col - dot(col, float3(0.333))) * 0.6, 0.0, 1.0);
-        col = step(float3(0.5 + (th - 0.5) * 0.45), pow(sat, float3(0.8)));
-        col *= u.a.w;
+        col = aces(col * 1.05) * u.a.w;
         return float4(col, 1.0);
     }
 

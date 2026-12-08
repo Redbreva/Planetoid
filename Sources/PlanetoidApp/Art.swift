@@ -161,6 +161,7 @@ enum Art {
         }
         add("logo", 2400, 520, CGSize(width: 1200, height: 260), drawLogo)
         add("vignetteBar", 256, 64, CGSize(width: 1, height: 1), drawBar)
+        RetroArt.register(add)
     }
 
     // MARK: Effects

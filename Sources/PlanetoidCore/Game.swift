@@ -161,6 +161,7 @@ public final class Game {
     private var prevSmart = false
     private var prevHyper = false
     private var hyperCooldown: Double = 0
+    private var brakeHold: Double = 0
     private var rng: GameRNG
 
     /// Half the visible width in world units (set by the app from the window shape).
@@ -196,6 +197,7 @@ public final class Game {
     private func startWave(_ n: Int) {
         wave = n
         waveTime = 0
+        brakeHold = 0
         snatchersToSpawn = 15 + 5 * min(n - 1, 4)
         spawnClock = 1.5
         hunterClock = 0
@@ -289,27 +291,46 @@ public final class Game {
         let lead = ship.facing * viewHalfWidth * 0.42
         let target = World.wrap(ship.position.x + lead)
         let d = World.delta(cameraX, target)
-        cameraX = World.wrap(cameraX + d * min(1, dt * 3.2))
+        cameraX = World.wrap(cameraX + d * min(1, dt * 2.4))
     }
 
     private func updateShip(_ input: InputState, dt: Double) {
-        // Horizontal: push to face and thrust that way; the ship coasts otherwise.
+        // Horizontal: pulling opposite current motion brakes aggressively while keeping nose forward,
+        // holding briefly at zero so a thumbstick flick stops facing your target before turning around.
         let mx = clamp(input.move.x, -1, 1)
-        if abs(mx) > 0.1 {
-            ship.facing = mx > 0 ? 1 : -1
-            ship.thrust = abs(mx)
-            ship.velocityX += ship.facing * 1500 * abs(mx) * dt
+        if abs(mx) > 0.02 {
+            let dir = mx > 0 ? 1.0 : -1.0
+            if dir * ship.velocityX < 0 && abs(ship.velocityX) > 15 {
+                let prevSign = ship.velocityX > 0 ? 1.0 : -1.0
+                ship.velocityX += dir * 2400 * abs(mx) * dt
+                if ship.velocityX * prevSign <= 0 { ship.velocityX = 0 }
+                brakeHold = 0.22
+                ship.thrust = 0
+            } else if dir != ship.facing && brakeHold > 0 {
+                brakeHold = max(0, brakeHold - dt)
+                ship.velocityX = 0
+                ship.thrust = 0
+            } else {
+                brakeHold = 0
+                ship.facing = dir
+                ship.thrust = abs(mx)
+                ship.velocityX += dir * 820 * abs(mx) * dt
+            }
         } else {
+            brakeHold = 0
             ship.thrust = 0
-            ship.velocityX *= exp(-1.4 * dt)
+            ship.velocityX *= exp(-2.2 * dt)
         }
-        ship.velocityX = clamp(ship.velocityX, -680, 680)
+        ship.velocityX = clamp(ship.velocityX, -430, 430)
         ship.turn += clamp(ship.facing - ship.turn, -dt * 9, dt * 9)
         ship.position.x = World.wrap(ship.position.x + ship.velocityX * dt)
 
         // Vertical
-        var vy = clamp(input.move.y, -1, 1) * 340
-        if let ty = input.targetY, abs(input.move.y) < 0.1 { vy = clamp((ty - ship.position.y) * 6, -340, 340) }
+        var vy = clamp(input.move.y, -1, 1) * 230
+        if let ty = input.targetY, abs(input.move.y) < 0.05 {
+            let dy = ty - ship.position.y
+            vy = abs(dy) < 3 ? 0 : clamp(dy * 4.5, -230, 230)
+        }
         ship.position.y += vy * dt
         let floorY = world.groundAt(ship.position.x) + 20
         ship.position.y = clamp(ship.position.y, planetDestroyed ? 20 : floorY, World.ceiling)
@@ -340,6 +361,7 @@ public final class Game {
             let x = rng.range(0, World.width)
             ship.position = Vec2(x, rng.range(world.groundAt(x) + 80, 500))
             ship.velocityX = 0
+            brakeHold = 0
             cameraX = World.wrap(ship.position.x + ship.facing * viewHalfWidth * 0.42)
             shots.removeAll()
             events.append(.hyperspace(from, ship.position))
@@ -435,17 +457,17 @@ public final class Game {
                 e.fireClock -= dt
                 if e.fireClock <= 0 {
                     e.fireClock = rng.range(2, 4) / aggression
-                    if onScreen(e.position) { fire(from: e.position, speed: 240, spread: 0.12) }
+                    if onScreen(e.position) { fire(from: e.position, speed: 200, spread: 0.12) }
                 }
             case .husk:
                 let d = toShip(e.position)
-                let jitter = Vec2(sin(e.phase * 9) * 90, cos(e.phase * 7) * 90)
-                let want = d.normalized * (210 + 15 * Double(wave)) + jitter
-                e.velocity += (want - e.velocity) * min(1, dt * 2.5)
+                let offset = Vec2(sin(e.phase * 4.2) * 55, sin(e.phase * 2.1) * 75)
+                let want = (d + offset).normalized * (135 + 8 * Double(min(wave, 6)))
+                e.velocity += (want - e.velocity) * min(1, dt * 1.6)
                 e.fireClock -= dt
                 if e.fireClock <= 0 {
-                    e.fireClock = rng.range(1.2, 2.6) / aggression
-                    if onScreen(e.position) { fire(from: e.position, speed: 280, spread: 0.08) }
+                    e.fireClock = rng.range(1.9, 3.6) / aggression
+                    if onScreen(e.position) { fire(from: e.position, speed: 205, spread: 0.14) }
                 }
             case .minelayer:
                 e.velocity.y = sin(e.phase * 0.8) * 40
@@ -458,24 +480,24 @@ public final class Game {
                 if e.position.y < ground + 110 || e.position.y > 510 { e.velocity.y = -e.velocity.y }
             case .stinger:
                 let d = toShip(e.position)
-                e.velocity += d.normalized * 520 * dt
+                e.velocity += d.normalized * 380 * dt
                 let sp = e.velocity.length
-                if sp > 330 { e.velocity = e.velocity * (330 / sp) }
+                if sp > 255 { e.velocity = e.velocity * (255 / sp) }
                 e.fireClock -= dt
                 if e.fireClock <= 0 {
                     e.fireClock = rng.range(2.5, 4.5) / aggression
-                    if onScreen(e.position) { fire(from: e.position, speed: 260, spread: 0.2) }
+                    if onScreen(e.position) { fire(from: e.position, speed: 220, spread: 0.2) }
                 }
             case .hunter:
                 let d = toShip(e.position)
                 let want = Vec2(d.x * 3, d.y * 3 + sin(e.phase * 4) * 120)
                 let sp = want.length
-                let capped = sp > 0 ? want * (min(sp, 460) / sp) : want
+                let capped = sp > 0 ? want * (min(sp, 340) / sp) : want
                 e.velocity += (capped - e.velocity) * min(1, dt * 3)
                 e.fireClock -= dt
                 if e.fireClock <= 0 {
-                    e.fireClock = rng.range(0.8, 1.6)
-                    if onScreen(e.position) { fire(from: e.position, speed: 320, spread: 0.05) }
+                    e.fireClock = rng.range(0.8, 1.6) / aggression
+                    if onScreen(e.position) { fire(from: e.position, speed: 265, spread: 0.05) }
                 }
             }
             e.position.x = World.wrap(e.position.x + e.velocity.x * dt)
@@ -647,6 +669,7 @@ public final class Game {
         }
         ship.alive = true
         ship.velocityX = 0
+        brakeHold = 0
         ship.position.y = max(ship.position.y, world.groundAt(ship.position.x) + 120)
         phase = .playing
         phaseTime = 0

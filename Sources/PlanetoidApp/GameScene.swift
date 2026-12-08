@@ -92,6 +92,7 @@ final class GameScene {
         g.viewHalfWidth = viewHalfWidth
         game = g
         screen = .playing
+        input.clearAll()
         effects.reset()
         fade = 0
         camX = g.cameraX
@@ -278,7 +279,10 @@ final class GameScene {
         let state = input.gameplay(pointer: { [unowned self] p in
             let scale = Double(self.viewWorldHeight) / Double(self.viewPoints.height)
             let alt = Double(self.camY) + (Double(p.y) - Double(self.viewPoints.height) / 2) * scale
-            let thrust = max(-1, min(1, (Double(p.x) - Double(self.viewPoints.width) / 2) / (Double(self.viewPoints.width) * 0.3)))
+            let dxNorm = (Double(p.x) - Double(self.viewPoints.width) / 2) / max(1, Double(self.viewPoints.width) * 0.26)
+            let dead = 0.19 // ~5% of window width each side of centre for calm hovering
+            let mag = max(0, min(1, (abs(dxNorm) - dead) / (1 - dead)))
+            let thrust = (dxNorm >= 0 ? 1.0 : -1.0) * pow(mag, 1.15)
             return (alt, thrust)
         })
         accumulator += dt
@@ -462,7 +466,8 @@ final class GameScene {
         }
         frame.world = worldBatch.items
         frame.hud = hud.items
-        frame.composite.a = SIMD4(Float(displayMode.rawValue), displayMode == .crt ? 1.0 : 0.85, Float(time), fade)
+        let bloomAmt: Float = displayMode == .micro ? 0.0 : (displayMode == .crt ? 0.25 : 0.85)
+        frame.composite.a = SIMD4(Float(displayMode.rawValue), bloomAmt, Float(time), fade)
         frame.composite.flash = effects.screenFlash
     }
 
@@ -474,7 +479,10 @@ final class GameScene {
         let destroyed: Float = (game?.planetDestroyed ?? false) && screen != .title ? 1 : 0
         u.level = SIMD4(Float(World.width), Float(World.sdfY1 - World.sdfY0), Float(World.sdfY0), destroyed)
         u.rockA = pal.rockA; u.rockB = pal.rockB; u.rockC = pal.rockC; u.edge = pal.edge
-        u.skyTop = pal.skyTop; u.skyBottom = pal.skyBottom; u.cave = pal.cave; u.planet = pal.moon
+        u.skyTop = pal.skyTop; u.skyBottom = pal.skyBottom
+        let isRetro: Float = displayMode == .modern ? 0 : 1
+        u.cave = SIMD4(pal.cave.x, pal.cave.y, pal.cave.z, isRetro)
+        u.planet = pal.moon
 
         typealias L = (SIMD4<Float>, SIMD4<Float>)
         func light(_ p: SIMD2<Float>, _ radius: Float, _ k: Float, _ col: RGBA) -> L { (SIMD4(p.x, p.y, radius, k), col) }
@@ -510,18 +518,19 @@ final class GameScene {
 
     private func drawWorld(_ g: Game, into b: inout SpriteBatch) {
         let t = Float(time)
+        let retro = displayMode != .modern
 
         // Colonists
         for c in g.colonists where c.state != .dead && visible(c.position.x) {
             let p = up(c.position)
             let name: String
             switch c.state {
-            case .walking: name = Int(c.walkPhase) % 2 == 0 ? "colonist0" : "colonist1"
-            default: name = "colonistArms"
+            case .walking: name = Int(c.walkPhase) % 2 == 0 ? (retro ? "retroColonist0" : "colonist0") : (retro ? "retroColonist1" : "colonist1")
+            default: name = retro ? "retroColonistArms" : "colonistArms"
             }
             let flip: Float = c.vx < 0 ? -1 : 1
             b.sprite(name, x: p.x, y: p.y + 10.5, w: 13 * flip, h: 21)
-            if c.state == .falling {
+            if c.state == .falling && !retro {
                 b.sprite("dot", x: p.x, y: p.y + 8, w: 26, h: 26, color: glow(color(1, 0.85, 0.4), 0.5 + 0.3 * sinf(t * 12)))
             }
         }
@@ -530,44 +539,50 @@ final class GameScene {
         for m in g.mines where visible(m.position.x) {
             let p = up(m.position)
             let blink: Float = Int(time * 4 + Double(p.x) * 0.01) % 2 == 0 ? 1.6 : 0.4
-            b.sprite("mine", x: p.x, y: p.y, w: 11, h: 11, rotation: t * 2)
-            b.sprite("dot", x: p.x, y: p.y, w: 16, h: 16, color: glow(color(1, 0.4, 0.15), blink))
+            b.sprite(retro ? "retroMine" : "mine", x: p.x, y: p.y, w: 11, h: 11, rotation: retro ? 0 : t * 2)
+            if !retro {
+                b.sprite("dot", x: p.x, y: p.y, w: 16, h: 16, color: glow(color(1, 0.4, 0.15), blink))
+            }
         }
 
         // Enemies
         for e in g.enemies where e.alive && visible(e.position.x) {
             let p = up(e.position)
-            let bob = sinf(Float(e.phase) * 3) * 0.08
+            let bob = retro ? 0 : sinf(Float(e.phase) * 3) * 0.08
             switch e.kind {
             case .snatcher:
                 if e.carrying || e.target != nil, let ti = e.target {
                     let cp = up(g.colonists[ti].position) + SIMD2(0, 10)
                     if e.carrying || simd_distance(cp, p) < 60 {
-                        b.segment("beam", from: p - SIMD2(0, 10), to: cp, thickness: 14, color: glow(color(0.4, 1, 0.3), 0.6 + 0.3 * sinf(t * 20)))
+                        b.segment("beam", from: p - SIMD2(0, 10), to: cp, thickness: retro ? 6 : 14, color: glow(color(0.4, 1, 0.3), 0.6 + 0.3 * sinf(t * 20)))
                     }
                 }
-                b.sprite("snatcher", x: p.x, y: p.y, w: 30, h: 30, rotation: bob)
-                b.sprite("snatcherGlow", x: p.x, y: p.y, w: 30, h: 30, rotation: bob, color: glow(color(0.5, 1, 0.35), 1.6))
+                b.sprite(retro ? "retroSnatcher" : "snatcher", x: p.x, y: p.y, w: 30, h: 30, rotation: bob)
+                if !retro { b.sprite("snatcherGlow", x: p.x, y: p.y, w: 30, h: 30, rotation: bob, color: glow(color(0.5, 1, 0.35), 1.6)) }
             case .husk:
                 let r = t * 1.5 + Float(e.phase)
-                b.sprite("husk", x: p.x, y: p.y, w: 30, h: 30, rotation: sinf(r) * 0.3)
-                b.sprite("huskGlow", x: p.x, y: p.y, w: 30, h: 30, rotation: sinf(r) * 0.3,
-                         color: glow(color(1, 0.35, 0.95), 1.6 + 0.6 * sinf(t * 9 + Float(e.phase))))
+                b.sprite(retro ? "retroHusk" : "husk", x: p.x, y: p.y, w: 30, h: 30, rotation: retro ? 0 : sinf(r) * 0.3)
+                if !retro {
+                    b.sprite("huskGlow", x: p.x, y: p.y, w: 30, h: 30, rotation: sinf(r) * 0.3,
+                             color: glow(color(1, 0.35, 0.95), 1.6 + 0.6 * sinf(t * 9 + Float(e.phase))))
+                }
             case .minelayer:
                 let flip: Float = e.velocity.x < 0 ? -1 : 1
-                b.sprite("minelayer", x: p.x, y: p.y, w: 40 * flip, h: 25)
-                b.sprite("dot", x: p.x + 24 * flip * -1, y: p.y + 10, w: 10, h: 10, color: glow(color(1, 0.6, 0.2), 1.5))
+                b.sprite(retro ? "retroMinelayer" : "minelayer", x: p.x, y: p.y, w: 40 * flip, h: 25)
+                if !retro { b.sprite("dot", x: p.x + 24 * flip * -1, y: p.y + 10, w: 10, h: 10, color: glow(color(1, 0.6, 0.2), 1.5)) }
             case .hive:
-                b.sprite("hive", x: p.x, y: p.y, w: 36, h: 36, rotation: t * 0.4 + Float(e.phase))
-                b.sprite("hiveGlow", x: p.x, y: p.y, w: 36, h: 36, rotation: t * 0.4 + Float(e.phase),
-                         color: glow(color(1, 0.3, 0.45), 1.2 + 0.5 * sinf(t * 3)))
+                b.sprite(retro ? "retroHive" : "hive", x: p.x, y: p.y, w: 36, h: 36, rotation: retro ? 0 : t * 0.4 + Float(e.phase))
+                if !retro {
+                    b.sprite("hiveGlow", x: p.x, y: p.y, w: 36, h: 36, rotation: t * 0.4 + Float(e.phase),
+                             color: glow(color(1, 0.3, 0.45), 1.2 + 0.5 * sinf(t * 3)))
+                }
             case .stinger:
                 let ang = atan2f(Float(e.velocity.y), Float(e.velocity.x))
-                b.sprite("stinger", x: p.x, y: p.y, w: 18, h: 9.6, rotation: ang)
+                b.sprite(retro ? "retroStinger" : "stinger", x: p.x, y: p.y, w: 18, h: 9.6, rotation: retro ? 0 : ang)
             case .hunter:
                 let flip: Float = e.velocity.x < 0 ? -1 : 1
-                b.sprite("hunter", x: p.x, y: p.y, w: 40 * flip, h: 18)
-                b.sprite("hunterGlow", x: p.x, y: p.y, w: 40 * flip, h: 18, color: glow(color(1, 0.15, 0.1), 2 + sinf(t * 14)))
+                b.sprite(retro ? "retroHunter" : "hunter", x: p.x, y: p.y, w: 40 * flip, h: 18)
+                if !retro { b.sprite("hunterGlow", x: p.x, y: p.y, w: 40 * flip, h: 18, color: glow(color(1, 0.15, 0.1), 2 + sinf(t * 14))) }
             }
         }
 
@@ -575,8 +590,8 @@ final class GameScene {
         for s in g.shots where visible(s.position.x) {
             let p = up(s.position)
             let flick = 0.7 + 0.3 * sinf(t * 40 + p.x)
-            b.sprite("dot", x: p.x, y: p.y, w: 12, h: 12, color: glow(color(1, 0.5, 0.9), 2.4 * flick))
-            b.sprite("dot", x: p.x, y: p.y, w: 4, h: 4, color: glow(color(1, 1, 1), 2))
+            b.sprite("dot", x: p.x, y: p.y, w: retro ? 7 : 12, h: retro ? 7 : 12, color: glow(color(1, 0.5, 0.9), retro ? 1.0 : 2.4 * flick))
+            b.sprite("dot", x: p.x, y: p.y, w: 4, h: 4, color: glow(color(1, 1, 1), retro ? 1.0 : 2))
         }
 
         // Ship
@@ -588,12 +603,14 @@ final class GameScene {
             if s.thrust > 0.05 {
                 let e = p + SIMD2(-22 * dir, -3)
                 let flick = 0.85 + 0.15 * sinf(t * 60)
-                b.segment("bolt", from: e, to: e - SIMD2(dir * Float(16 + 20 * s.thrust) * flick, 0), thickness: 9,
-                          color: glow(color(0.6, 0.9, 1), 2.5))
-                b.segment("bolt", from: e, to: e - SIMD2(dir * 9, 0), thickness: 4, color: glow(color(1, 1, 1), 2.4))
+                b.segment("bolt", from: e, to: e - SIMD2(dir * Float(16 + 20 * s.thrust) * flick, 0), thickness: retro ? 5 : 9,
+                          color: glow(color(0.6, 0.9, 1), retro ? 1.0 : 2.5))
+                b.segment("bolt", from: e, to: e - SIMD2(dir * 9, 0), thickness: 4, color: glow(color(1, 1, 1), retro ? 1.0 : 2.4))
             }
-            b.sprite("ship", x: p.x, y: p.y, w: 48 * flipW, h: 20)
-            b.sprite("shipLights", x: p.x, y: p.y, w: 48 * flipW, h: 20, color: glow(color(0.5, 0.9, 1), 1.3))
+            b.sprite(retro ? "retroShip" : "ship", x: p.x, y: p.y, w: 48 * flipW, h: 20)
+            if !retro {
+                b.sprite("shipLights", x: p.x, y: p.y, w: 48 * flipW, h: 20, color: glow(color(0.5, 0.9, 1), 1.3))
+            }
         }
 
         // Lasers: a white-hot core with a colour-cycling sheath
@@ -623,8 +640,9 @@ final class GameScene {
         h.text("SCORE", x: 24 * s, y: H - 24 * s, size: 13 * s, style: .body, color: label, tracking: 2 * s)
         h.glowText(String(format: "%07d", g.score), x: 24 * s, y: H - 54 * s, size: 28 * s, style: .mono, align: .left,
                    color: bright, glowStrength: 0.25)
+        let shipHudName = displayMode == .modern ? "ship" : "retroShip"
         for i in 0..<min(g.lives, 6) {
-            h.sprite("ship", x: 42 * s + Float(i) * 40 * s, y: H - 78 * s, w: 34 * s, h: 14 * s)
+            h.sprite(shipHudName, x: 42 * s + Float(i) * 40 * s, y: H - 78 * s, w: 34 * s, h: 14 * s)
         }
         for i in 0..<min(g.smartBombs, 6) {
             let x = 30 * s + Float(min(g.lives, 6)) * 40 * s + 20 * s + Float(i) * 16 * s
@@ -755,15 +773,20 @@ final class GameScene {
                align: .center, color: color(0.75, 0.95, 0.85), tracking: 4 * s)
 
         // A warden chasing a snatcher across the top
+        let retro = displayMode != .modern
         let span = W + 300 * s
         let px = fmodf(t * 190 * s, span) - 150 * s
         let py = ly + logoH * 0.7 + sinf(t * 1.4) * 8 * s
-        h.sprite("snatcher", x: px + 150 * s, y: py + sinf(t * 3) * 6 * s, w: 40 * s, h: 40 * s)
-        h.sprite("snatcherGlow", x: px + 150 * s, y: py + sinf(t * 3) * 6 * s, w: 40 * s, h: 40 * s, color: glow(color(0.5, 1, 0.35), 1.4))
+        h.sprite(retro ? "retroSnatcher" : "snatcher", x: px + 150 * s, y: py + sinf(t * 3) * 6 * s, w: 40 * s, h: 40 * s)
+        if !retro {
+            h.sprite("snatcherGlow", x: px + 150 * s, y: py + sinf(t * 3) * 6 * s, w: 40 * s, h: 40 * s, color: glow(color(0.5, 1, 0.35), 1.4))
+        }
         h.segment("bolt", from: SIMD2(px - 26 * s, py - 3 * s), to: SIMD2(px - 60 * s, py - 3 * s), thickness: 10 * s,
-                  color: glow(color(0.6, 0.9, 1), 2))
-        h.sprite("ship", x: px, y: py, w: 72 * s, h: 30 * s)
-        h.sprite("shipLights", x: px, y: py, w: 72 * s, h: 30 * s, color: glow(color(0.5, 0.9, 1), 1.2))
+                  color: glow(color(0.6, 0.9, 1), retro ? 1.0 : 2))
+        h.sprite(retro ? "retroShip" : "ship", x: px, y: py, w: 72 * s, h: 30 * s)
+        if !retro {
+            h.sprite("shipLights", x: px, y: py, w: 72 * s, h: 30 * s, color: glow(color(0.5, 0.9, 1), 1.2))
+        }
         if Int(time * 3) % 3 == 0 {
             let hue = Int(time * 30) % 4
             let sheath = [color(0.4, 1, 0.6), color(0.4, 0.8, 1), color(1, 0.4, 0.9), color(1, 0.9, 0.3)][hue]
@@ -791,28 +814,32 @@ final class GameScene {
         }
         h.text("M  mute    G  display mode    F  full screen    Esc  pause", x: W / 2, y: 22 * s, size: 14 * s, style: .body,
                align: .center, color: color(0.5, 0.56, 0.6), tracking: 1 * s)
-        h.text("v1.1", x: W - 20 * s, y: 22 * s, size: 13 * s, style: .mono, align: .right, color: color(0.4, 0.45, 0.5))
+        h.text("v1.2", x: W - 20 * s, y: 22 * s, size: 13 * s, style: .mono, align: .right, color: color(0.4, 0.45, 0.5))
     }
 
     private func drawLegend(into h: inout SpriteBatch, W: Float, y: Float, s: Float) {
+        let retro = displayMode != .modern
         h.text("THREATS", x: W / 2, y: y, size: 18 * s, style: .display, align: .center, color: color(0.4, 1, 0.6), tracking: 5 * s)
-        let items: [(String, String, Float, Float, RGBA?, String)] = [
-            ("snatcher", "SNATCHER", 30, 30, color(0.5, 1, 0.35), "150"), ("husk", "HUSK", 30, 30, color(1, 0.35, 0.95), "150"),
-            ("minelayer", "MINELAYER", 40, 25, nil, "250"), ("hive", "HIVE", 34, 34, color(1, 0.3, 0.45), "1000"),
-            ("stinger", "STINGER", 22, 12, nil, "150"), ("hunter", "HUNTER", 40, 18, color(1, 0.15, 0.1), "200")
+        let items: [(String, String, String, Float, Float, RGBA?, String)] = [
+            ("snatcher", "retroSnatcher", "SNATCHER", 30, 30, color(0.5, 1, 0.35), "150"),
+            ("husk", "retroHusk", "HUSK", 30, 30, color(1, 0.35, 0.95), "150"),
+            ("minelayer", "retroMinelayer", "MINELAYER", 40, 25, nil, "250"),
+            ("hive", "retroHive", "HIVE", 34, 34, color(1, 0.3, 0.45), "1000"),
+            ("stinger", "retroStinger", "STINGER", 22, 12, nil, "150"),
+            ("hunter", "retroHunter", "HUNTER", 40, 18, color(1, 0.15, 0.1), "200")
         ]
         let colW = 150 * s
         let x0 = W / 2 - colW * 2.5
         for (i, it) in items.enumerated() {
             let x = x0 + Float(i) * colW
             let yy = y - 46 * s
-            h.sprite(it.0, x: x, y: yy, w: it.2 * s * 1.2, h: it.3 * s * 1.2)
-            if let gcol = it.4 {
+            h.sprite(retro ? it.1 : it.0, x: x, y: yy, w: it.3 * s * 1.2, h: it.4 * s * 1.2)
+            if !retro, let gcol = it.5 {
                 let glowName = it.0 == "minelayer" ? it.0 : it.0 + "Glow"
-                h.sprite(glowName, x: x, y: yy, w: it.2 * s * 1.2, h: it.3 * s * 1.2, color: glow(gcol, 1.4))
+                h.sprite(glowName, x: x, y: yy, w: it.3 * s * 1.2, h: it.4 * s * 1.2, color: glow(gcol, 1.4))
             }
-            h.text(it.1, x: x, y: yy - 38 * s, size: 13 * s, style: .body, align: .center, color: color(0.8, 0.88, 0.95), tracking: 1.5 * s)
-            h.text(it.5, x: x, y: yy - 58 * s, size: 14 * s, style: .mono, align: .center, color: color(1, 0.85, 0.4))
+            h.text(it.2, x: x, y: yy - 38 * s, size: 13 * s, style: .body, align: .center, color: color(0.8, 0.88, 0.95), tracking: 1.5 * s)
+            h.text(it.6, x: x, y: yy - 58 * s, size: 14 * s, style: .mono, align: .center, color: color(1, 0.85, 0.4))
         }
         h.text("Snatchers carry colonists skyward. Shoot them, then catch the colonist before they fall too far.",
                x: W / 2, y: y - 128 * s, size: 15 * s, style: .body, align: .center, color: color(0.75, 0.85, 0.92))
