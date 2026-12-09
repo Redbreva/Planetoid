@@ -52,6 +52,9 @@ enum Snapshot {
 
         scene.debugAdvanceTitle(2.5)
         shoot("00_title")
+        scene.displayMode = .micro
+        shoot("10_title_micro")
+        scene.displayMode = .modern
         scene.pressKey(5)
         shoot("01_high_scores")
         scene.pressKey(6)

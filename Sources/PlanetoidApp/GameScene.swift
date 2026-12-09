@@ -838,8 +838,13 @@ final class GameScene {
         let logoW = min(W * 0.72, 720 * s), logoH = logoW * 260 / 1200
         let ly = H * 0.64
         if !isRetro { h.sprite("dot", x: W / 2, y: ly, w: logoW * 1.4, h: logoH * 1.6, color: glow(color(0.2, 0.9, 0.5), 0.18)) }
-        h.sprite("logo", x: W / 2, y: ly, w: logoW, h: logoH)
-        h.text("DEFEND THE COLONY  ·  SAVE THE FALLEN  ·  HOLD THE SKY", x: W / 2, y: ly - logoH * 0.62, size: 16 * s, style: .body,
+        if isRetro {
+            let w = BBCTitle.white, c = BBCTitle.cyan, g = BBCTitle.green, y = BBCTitle.yellow
+            BBCTitle.draw("PLANETOID", into: &h, cx: W / 2, cy: ly, width: logoW, maxPixel: 13 * s, rows: [w, c, c, g, g, g, y, y])
+        } else {
+            h.sprite("logo", x: W / 2, y: ly, w: logoW, h: logoH)
+        }
+        h.text("DEFEND THE COLONY  ·  SAVE THE FALLEN  ·  HOLD THE SKY", x: W / 2, y: ly - logoH * 0.62, size: 16 * s, style: isRetro ? .mono : .body,
                align: .center, color: color(0.75, 0.95, 0.85), tracking: 4 * s)
 
         // A warden chasing a snatcher across the top
@@ -864,7 +869,7 @@ final class GameScene {
         }
 
         let blink: Float = Int(time * 2) % 2 == 0 ? 1 : 0.55
-        h.glowText("PRESS SPACE OR F1 TO PLAY", x: W / 2, y: H * 0.40, size: 25 * s, style: .display, color: gold * blink,
+        h.glowText("PRESS SPACE OR F1 TO PLAY", x: W / 2, y: H * 0.40, size: 25 * s, style: isRetro ? .mono : .display, color: gold * blink,
                    glowStrength: retro ? 0 : 0.3, tracking: 3 * s)
         for (i, e) in scores.entries.prefix(3).enumerated() {
             let y = H * 0.31 - Float(i) * 28 * s
@@ -873,7 +878,7 @@ final class GameScene {
             h.text(e.initials, x: W / 2 - 90 * s, y: y, size: 18 * s, style: .mono, color: c)
             h.text("\(e.score)", x: W / 2 + 130 * s, y: y, size: 18 * s, style: .mono, align: .right, color: c)
         }
-        h.text("F5 HIGH SCORES   ·   F6 CONTROLS   ·   F7 SCORING", x: W / 2, y: H * 0.07, size: 14 * s, style: .body, align: .center,
+        h.text("F5 HIGH SCORES   ·   F6 CONTROLS   ·   F7 SCORING", x: W / 2, y: H * 0.07, size: 14 * s, style: isRetro ? .mono : .body, align: .center,
                color: grey, tracking: 1 * s)
     }
 
