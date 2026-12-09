@@ -17,13 +17,18 @@ enum Snapshot {
         audio.masterMuted = true
         let input = InputManager()
         let scene = GameScene(renderer: renderer, audio: audio, input: input)
-        let points = CGSize(width: 1440, height: 900)
-        let px = (w: 1920, h: 1200)
-        scene.debugSetView(points, pixelHeight: CGFloat(px.h))
+        // The BBC frame at 2x: a 2048 x 1536 picture over the 128-pixel strip.
+        let points = FrameLayout.logical
+        let px = (w: 2048, h: 1664)
+        let layout = FrameLayout.fit(points)
+        scene.debugSetView(layout.picture.size, pixelHeight: layout.picture.height * 2)
+        scene.stripRect = layout.strip
+        scene.hostViewSize = points
         let frame = FrameData()
 
         func shoot(_ name: String) {
             scene.buildFrame(frame)
+            frame.picturePx = layout.picturePixels(viewSize: points, targetWidth: px.w, targetHeight: px.h)
             let d = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: renderer.outputFormat, width: px.w, height: px.h, mipmapped: false)
             d.usage = [.renderTarget, .shaderRead]
             d.storageMode = .shared
@@ -47,8 +52,13 @@ enum Snapshot {
 
         scene.debugAdvanceTitle(2.5)
         shoot("00_title")
-        scene.debugAdvanceTitle(9)
-        shoot("01_title_legend")
+        scene.pressKey(5)
+        shoot("01_high_scores")
+        scene.pressKey(6)
+        shoot("06_controls")
+        scene.pressKey(7)
+        shoot("07_scoring")
+        scene.pressKey(7)
 
         // Patrol: a carrier with a colonist, a hive and husks nearby, firing ahead
         scene.startGame()
@@ -73,8 +83,6 @@ enum Snapshot {
         scene.startGame()
         scene.debugPump(input: InputState(move: Vec2(-1, 0.2)), seconds: 1.2)
         shoot("05_reverse")
-        scene.displayMode = .crt
-        shoot("10_crt")
         scene.displayMode = .micro
         shoot("11_micro")
         scene.displayMode = .modern

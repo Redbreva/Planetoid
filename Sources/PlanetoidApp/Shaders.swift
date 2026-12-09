@@ -106,7 +106,7 @@ float3 backdrop(float2 w, constant TerrainU& u, int material, float enclosed) {
     float2 mp = w - mc;
     float md = length(mp);
     float moon = smoothstep(mr + 1.0, mr - 1.0, md);
-    if (md < mr * 3.0) {
+    if (md < mr * 6.0) {  // wide enough that the halo has faded to nothing at the edge
         float2 q = mp / mr;
         float craters = fbm(q * 3.0 + 4.0);
         float3 n = float3(q, sqrt(max(0.0, 1.0 - dot(q, q))));

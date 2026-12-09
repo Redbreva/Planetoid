@@ -1,4 +1,4 @@
-# Planetoid — v1.2
+# Planetoid — v1.3
 
 A native macOS remake of the Acornsoft BBC Micro classic **Planetoid** (itself inspired by the arcade classic *Defender*), built to current standards: Retina Metal rendering with HDR bloom, dynamic lighting, particle effects, haptics, and full controller support.
 
@@ -8,21 +8,24 @@ the top of the sky turns into a husk. Lose every colonist and the planet breaks 
 
 ## Gallery
 
-| Title screen | Combat (Modern HD) |
+| Title page | Combat (Hi-Res) |
 |---|---|
-| ![Title screen](docs/00_title.png) | ![Combat (Modern HD)](docs/03_combat.png) |
-| **Arcade CRT** | **BBC Micro** |
-| ![Arcade CRT](docs/10_crt.png) | ![BBC Micro](docs/11_micro.png) |
+| ![Title page](docs/00_title.png) | ![Combat (Hi-Res)](docs/03_combat.png) |
+| **BBC Micro** | **Paused** |
+| ![BBC Micro](docs/11_micro.png) | ![Paused](docs/12_pause.png) |
+| **High scores (F5)** | **Controls (F6)** |
+| ![High scores](docs/01_high_scores.png) | ![Controls](docs/06_controls.png) |
 
 ## Downloads
 
 | Release | What | Files |
 |---|---|---|
-| **v1.2** | Current version (this code) | `Planetoid-v1.2-macOS-arm64.dmg`, `Planetoid-v1.2-macOS-arm64.zip` |
-| **v1.1** | Previous release (renamed to Planetoid) | `Planetoid-v1.1-macOS-arm64.dmg`, `Planetoid-v1.1-macOS-arm64.zip` |
+| **v1.3** | Current version (this code) | `Planetoid-v1.3-macOS-arm64.dmg`, `Planetoid-v1.3-macOS-arm64.zip` |
+| **v1.2** | Previous release (BBC Micro art, warm synth) | `Planetoid-v1.2-macOS-arm64.dmg`, `Planetoid-v1.2-macOS-arm64.zip` |
+| **v1.1** | Earlier release (renamed to Planetoid) | `Planetoid-v1.1-macOS-arm64.dmg`, `Planetoid-v1.1-macOS-arm64.zip` |
 | **v1.0** | First release, as Skywarden | `Skywarden-v1.0-macOS-arm64.dmg`, `Skywarden-v1.0-macOS-arm64.zip` |
 
-1. Download `Planetoid-v1.2-macOS-arm64.dmg` (or the `.zip`) from the
+1. Download `Planetoid-v1.3-macOS-arm64.dmg` (or the `.zip`) from the
    [Releases](https://github.com/Redbreva/Planetoid/releases) page. It needs a Mac with Apple silicon and macOS 14 or later.
 2. Open the disk image and drag **Planetoid** into **Applications**.
 3. The app is ad-hoc signed, not notarised, so macOS blocks it the first time. Try to open it once, then go to
@@ -31,6 +34,13 @@ the top of the sky turns into a husk. Lose every colonist and the planet breaks 
 
 ## Key Features
 
+- **The BBC frame**: a fixed 4:3 picture (1024 × 768) over a strip of twelve red BBC function keys, in a
+  1024 × 832 window that keeps its shape and letterboxes when resized or full screen. The score line (SCORE, HIGH,
+  WAVE) runs along the top, the spare ships and smart bombs sit at the bottom left, and there are no side panels or
+  in-game menus. Click a key on the strip or press its F-key: keys that can't be used are dimmed, and a key that is on
+  is blue.
+- **Title page**: the logo, PRESS SPACE OR F1 TO PLAY and the top three scores, with full pages for the high scores
+  (`F5`), the controls (`F6`) and the scoring (`F7`).
 - **Enemies**:
 
   | Enemy | Points | Behaviour |
@@ -45,30 +55,50 @@ the top of the sky turns into a husk. Lose every colonist and the planet breaks 
   bonus is paid at the end of each wave. Smart bombs clear the screen and hyperspace jumps you to a random spot.
   You get an extra ship and smart bomb every 10,000. Every fifth wave lands new colonists and rebuilds a
   destroyed planet.
-- **Long-range scanner** across the top, centred on your ship, shows the whole planet: terrain, colonists,
+- **Long-range scanner** under the score line, centred on your ship, shows the whole planet: terrain, colonists,
   every enemy and your current view.
 - **Renderer** (Metal, everything drawn in code):
   - Jagged wrap-around distance-field mountain spires, crags, and valley basins with strata and a glowing outline.
   - Parallax ranges, stars and a moon.
   - Colour-cycling laser streaks and dynamic lights.
   - HDR bloom with ACES tone mapping.
-  - Three display modes (`G`): **Modern HD**, **Arcade CRT** (authentic 8-bit pixel art with CRT scanlines, phosphor bloom, and subtle curvature), and **BBC Micro** (crisp 1982 BBC Micro 8-bit pixel art, orange mountain ridgeline on jet-black space, and a calm sparse starfield).
-- **Art**: high-resolution Core Graphics vector art (`Art.swift`) for **Modern HD**, paired with authentic 1982 BBC Micro pixel-art sprites (`RetroArt.swift`) for **BBC Micro** and **Arcade CRT** modes.
+  - Two pictures (`F12`): **Hi-Res** (vector art, bloom and lighting) and **BBC Micro** (crisp 1982 BBC Micro 8-bit pixel art, orange mountain ridgeline on jet-black space, and a calm sparse starfield).
+- **Art**: high-resolution Core Graphics vector art (`Art.swift`) for **Hi-Res**, paired with authentic 1982 BBC Micro pixel-art sprites (`RetroArt.swift`) for **BBC Micro**.
 - **Sound**: a real-time warm chip synthesiser (triangle, sine, and warm-saw oscillators with LFSR noise, filtering, and reverb). It plays laser chirps, abduction warbles, smart-bomb blasts, hyperspace sweeps, a slow spacious D-Dorian deep-space title and wave theme, and softened retro jingles.
-- **High scores**: top 8 with initials, saved to `~/Library/Application Support/Planetoid/highscores.json`.
+- **High scores**: top 8 with initials (`F5`), saved to `~/Library/Application Support/Planetoid/highscores.json`.
 
 ## Controls
 
-| Action | Keyboard | Mouse / trackpad | DualSense | Xbox |
+The keyboard always works. The mouse and a game controller only play when chosen with `F8` (CONTROL: KEYS, MOUSE
+or JOYSTICK) on the title page or while paused; it is keyboard only at first, and the choice is remembered between runs.
+The pointer always stays visible, and a click never starts a game: `Space`, `Return` or `F1` do.
+
+| Action | Keyboard | Mouse / trackpad (`F8` MOUSE) | DualSense (`F8` JOYSTICK) | Xbox (`F8` JOYSTICK) |
 |---|---|---|---|---|
 | Turn and thrust | `←` / `→` or `A` / `D` | Pointer left or right of centre | Left stick or D-pad | Left stick or D-pad |
 | Climb and dive | `↑` / `↓` or `W` / `S` | Pointer height | Left stick or D-pad | Left stick or D-pad |
 | Fire | `Space`, `Return` or `J` | Click and hold | `R2`, `✕`, `□` or `R1` | `RT`, `A`, `X` or `RB` |
 | Smart bomb | `Shift` or `B` | Right click / two-finger click | `L2` or `○` | `LT` or `B` |
 | Hyperspace | `H`, `X` or `Tab` | Force Click or middle button | `△` or `L1` | `Y` or `LB` |
-| Pause | `Esc` or `P` | | Options | Menu |
+| Pause | `F2`, `Esc` or `P` | | Options | Menu |
 
-Also: `M` mute, `G` display mode, `F` (or `⌃⌘F`) full screen.
+The function keys, on the keyboard or clicked on the strip:
+
+| Key | Strip | What it does |
+|---|---|---|
+| `F1` | PLAY | Starts a game from the title page (blue PLAYING in a game; RESUME when paused) |
+| `F2` | PAUSE | Pauses the game, or carries on |
+| `F3` | SOUND | Sound on or off |
+| `F4` | MUSIC | Music on or off |
+| `F5` | HI-SCORES | The high-score table (title page) |
+| `F6` | CONTROLS | The controls page (title page) |
+| `F7` | SCORING | The enemies and their points (title page) |
+| `F8` | CONTROL | KEYS, MOUSE or JOYSTICK (title page or paused) |
+| `F10` | FULLSCRN | Full screen on or off |
+| `F11` | TITLE | Ends the game and goes back to the title page |
+| `F12` | HI-RES | Hi-Res picture on, or off for the BBC Micro picture |
+
+`M` (mute), `G` (Hi-Res / BBC Micro) and `F` or `⌃⌘F` (full screen) still work too.
 
 **Air-brake turn control**: flicking the stick or keyboard opposite your travel direction brakes hard into a brief forward-facing hover before turning around, making it easy to stop cleanly and engage an incoming alien.
 
@@ -104,7 +134,7 @@ Render the screenshot set without opening a window:
 Make release packages (DMG, zip, checksums in `~/Developer/Builds/Planetoid/dist/`):
 
 ```zsh
-./package_release.sh 1.2
+./package_release.sh 1.3
 ```
 
 ## Project Structure
@@ -115,12 +145,14 @@ Make release packages (DMG, zip, checksums in `~/Developer/Builds/Planetoid/dist
 | `Sources/PlanetoidCore/Game.swift` | Ship, lasers, enemies, colonists, waves and scoring |
 | `Sources/PlanetoidApp/Renderer.swift`, `Shaders.swift` | Metal pipeline and shaders |
 | `Sources/PlanetoidApp/Art.swift`, `RetroArt.swift`, `Atlas.swift`, `IconRenderer.swift` | Vector & BBC Micro sprite art, glyphs, app icon |
-| `Sources/PlanetoidApp/GameScene.swift`, `Effects.swift`, `Batch.swift` | Screens, camera, scanner, HUD, particles |
+| `Sources/PlanetoidApp/GameScene.swift`, `Effects.swift`, `Batch.swift` | Screens, pages, camera, scanner, score line, particles |
+| `Sources/PlanetoidApp/BBCFrame.swift` | The 4:3 picture and the function-key strip |
 | `Sources/PlanetoidApp/Audio.swift` | Chip synthesiser and music |
-| `Sources/PlanetoidApp/Input.swift`, `main.swift` | Keyboard, mouse, trackpad, controllers, window |
+| `Sources/PlanetoidApp/Input.swift`, `main.swift` | Keyboard, mouse, trackpad, controllers (F8 choice), window |
 
 ## History
 
+- **v1.3** — The BBC frame: a fixed 4:3 picture over a strip of twelve red BBC function keys, a score line along the top and spare ships at the bottom left, with no side panels or in-game menus; new title page and F5/F6/F7 pages for high scores, controls and scoring; F8 chooses keyboard, mouse or joystick (keyboard only by default, remembered); a plain PAUSED screen; F12 toggles Hi-Res / BBC Micro (the Arcade CRT mode is gone); the pointer always stays visible; solid page backgrounds; refreshed User Guide and screenshots.
 - **v1.2** — Authentic 1982 BBC Micro 8-bit pixel-art sprites and rebuilt Arcade CRT mode; warm D-Dorian deep-space chip synth; arcade-paced flight physics with opposite-flick air-brake hover before turning; jagged mountain spires and valleys; calmer Husks; refreshed User Guide and screenshots.
 - **v1.1** — Renamed from Skywarden to Planetoid, refined HUD and scanner, and added the illustrated PDF User Guide generator.
 - **v1.0** — Initial release (as Skywarden).
