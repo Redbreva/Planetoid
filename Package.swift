@@ -10,6 +10,9 @@ let package = Package(
         .library(name: "PlanetoidCore", targets: ["PlanetoidCore"]),
         .executable(name: "PlanetoidApp", targets: ["PlanetoidApp"])
     ],
+    dependencies: [
+        .package(url: "https://github.com/Redbreva/BBCGameKit.git", from: "1.0.1")
+    ],
     targets: [
         .target(
             name: "PlanetoidCore",
@@ -17,7 +20,11 @@ let package = Package(
         ),
         .executableTarget(
             name: "PlanetoidApp",
-            dependencies: ["PlanetoidCore"],
+            dependencies: [
+                "PlanetoidCore",
+                .product(name: "BBCController", package: "BBCGameKit"),
+                .product(name: "BBCFrame", package: "BBCGameKit")
+            ],
             path: "Sources/PlanetoidApp",
             linkerSettings: [
                 .linkedFramework("AppKit"),
