@@ -1,6 +1,6 @@
 ---
 title: Planetoid
-subtitle: macOS Native Edition — Version 1.4
+subtitle: macOS Native Edition — Version 1.5
 cover: ../03_combat.png
 cover_alt: Planetoid combat in Hi-Res
 palette: 5D1F2E 9E3A52 F7E2E8
@@ -86,7 +86,7 @@ The keyboard always works. On the title screen or while paused, press **F8** to 
 
 # Display, Audio & Saves
 
-- **Display Modes:** Press **F12** (or **⌘G**) at any time to switch between **Hi-Res** (jagged wrap-around mountain spires, parallax ranges, colour-cycling laser streaks, HDR bloom, dynamic lighting) and **BBC Micro** (authentic 1982 8-bit pixel sprites and orange mountain ridgeline on jet-black space).
+- **Display Modes:** Press **F12** (or **⌘G**) at any time to switch between **Hi-Res** (jagged wrap-around mountain spires, parallax ranges, colour-cycling laser streaks, HDR bloom, dynamic lighting) and **BBC Micro** (authentic 1982 8-bit pixel sprites and orange mountain ridgeline on jet-black space). The first time you play, the game starts in the BBC Micro picture; after that it starts in whichever you used last.
 - **Audio:** Real-time warm chip synthesis with triangle, sine, warm-saw, and LFSR-noise voices through reverb, featuring a spacious D-Dorian deep-space theme.
 - **High Scores:** Top 8 scores with initials are saved automatically to `~/Library/Application Support/Planetoid/highscores.json`.
 
