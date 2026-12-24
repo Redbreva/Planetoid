@@ -1,4 +1,4 @@
-# Planetoid — v1.5
+# Planetoid — v1.6
 
 A native macOS remake of the Acornsoft BBC Micro classic **Planetoid** (itself inspired by the arcade classic *Defender*), built to current standards: Retina Metal rendering with HDR bloom, dynamic lighting, particle effects, haptics, and full controller support.
 
@@ -20,21 +20,27 @@ the top of the sky turns into a husk. Lose every colonist and the planet breaks 
 
 | Release | What | Files |
 |---|---|---|
-| **v1.5** | Remembered display (this code) | `Planetoid-v1.5-macOS-arm64.dmg`, `Planetoid-v1.5-macOS-arm64.zip` |
+| **v1.6** | Clearer title page and a clean start (this code) | `Planetoid-v1.6-macOS-arm64.dmg`, `Planetoid-v1.6-macOS-arm64.zip` |
+| **v1.5** | Remembered display | `Planetoid-v1.5-macOS-arm64.dmg`, `Planetoid-v1.5-macOS-arm64.zip` |
 | **v1.4** | Controller pause and low-battery warning | `Planetoid-v1.4-macOS-arm64.dmg`, `Planetoid-v1.4-macOS-arm64.zip` |
 | **v1.3** | The BBC frame and function-key strip | `Planetoid-v1.3-macOS-arm64.dmg`, `Planetoid-v1.3-macOS-arm64.zip` |
 | **v1.2** | Earlier release (BBC Micro art, warm synth) | `Planetoid-v1.2-macOS-arm64.dmg`, `Planetoid-v1.2-macOS-arm64.zip` |
 | **v1.1** | Earlier release (renamed to Planetoid) | `Planetoid-v1.1-macOS-arm64.dmg`, `Planetoid-v1.1-macOS-arm64.zip` |
 | **v1.0** | First release, as Skywarden | `Skywarden-v1.0-macOS-arm64.dmg`, `Skywarden-v1.0-macOS-arm64.zip` |
 
-1. Download `Planetoid-v1.5-macOS-arm64.dmg` (or the `.zip`) from the
+1. Download `Planetoid-v1.6-macOS-arm64.dmg` (or the `.zip`) from the
    [Releases](https://github.com/Redbreva/Planetoid/releases) page. It needs a Mac with Apple silicon and macOS 14 or later.
 2. Open the disk image and drag **Planetoid** into **Applications**.
 3. The app is ad-hoc signed, not notarised, so macOS blocks it the first time. Try to open it once, then go to
    **System Settings → Privacy & Security** and click **Open Anyway**. Or run
    `xattr -dr com.apple.quarantine /Applications/Planetoid.app` in Terminal.
 
-## What's New in v1.5
+## What's New in v1.6
+
+- **A clearer title page**: the lettering stands on dark panels, so the scene no longer shows through it.
+- **A clean start**: the key or button that starts a game is no longer also taken as your first move or shot in it.
+
+## What Was New in v1.5
 
 - **The game remembers your display**: it now starts in the BBC Micro picture the first time (it always started in Hi-Res), then in whichever you last chose with `F12`.
 
@@ -149,7 +155,7 @@ Render the screenshot set without opening a window:
 Make release packages (DMG, zip, checksums in `~/Developer/Builds/Planetoid/dist/`):
 
 ```zsh
-./package_release.sh 1.5
+./package_release.sh 1.6
 ```
 
 ## Project Structure
@@ -167,6 +173,7 @@ Make release packages (DMG, zip, checksums in `~/Developer/Builds/Planetoid/dist
 
 ## History
 
+- **v1.6** — Clearer title page and a clean start: A clearer title page: the lettering stands on dark panels, so the scene no longer shows through it. A clean start: the key or button that starts a game is no longer also taken as your first move or shot in it.
 - **v1.5** — The game starts in the BBC Micro picture the first time and remembers the display last chosen with `F12`.
 - **v1.4** — The game pauses when the controller disconnects, a low-battery warning, and a clearer pause screen.
 - **v1.3** — The BBC frame: a fixed 4:3 picture over a strip of twelve red BBC function keys, a score line along the top and spare ships at the bottom left, with no side panels or in-game menus; new title page and F5/F6/F7 pages for high scores, controls and scoring; F8 chooses keyboard, mouse or joystick (keyboard only by default, remembered); a plain PAUSED screen; F12 toggles Hi-Res / BBC Micro (the Arcade CRT mode is gone); the pointer always stays visible; solid page backgrounds; refreshed User Guide and screenshots.

@@ -146,6 +146,21 @@ final class InputManager {
         lastDevice = enable ? (controller.map(Self.kind(of:)) ?? .gamepad) : (mouse ? .mouse : .keyboard)
     }
 
+    /// Space, Return or A has just started the game, and must be let go before it does anything in it.
+    func dropStartKeys() {
+        for k in [K.space, K.enter, K.keypadEnter] {
+            keys.remove(k)
+            pressedThisFrame.remove(k)
+        }
+        startHeld = true
+    }
+
+    private var startHeld = false
+    private func padA(_ pad: GCExtendedGamepad) -> Bool {
+        if !pad.buttonA.isPressed { startHeld = false }
+        return pad.buttonA.isPressed && !startHeld
+    }
+
     func clearAll() {
         keys.removeAll()
         mouseLeft = false
@@ -221,7 +236,7 @@ final class InputManager {
             if pad.dpad.up.isPressed { v.y = 1; used = true }
             if pad.dpad.down.isPressed { v.y = -1; used = true }
             if used { s.move = v; s.targetY = nil }
-            if pad.rightTrigger.value > 0.25 || pad.buttonA.isPressed || pad.rightShoulder.isPressed { s.fire = true; used = true }
+            if pad.rightTrigger.value > 0.25 || padA(pad) || pad.rightShoulder.isPressed { s.fire = true; used = true }
             if pad.leftTrigger.value > 0.5 || pad.buttonB.isPressed { s.smartBomb = true; used = true }
             if pad.buttonY.isPressed || pad.leftShoulder.isPressed { s.hyperspace = true; used = true }
             if pad.buttonX.isPressed { s.fire = true; used = true }

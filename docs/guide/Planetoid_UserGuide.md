@@ -1,6 +1,6 @@
 ---
 title: Planetoid
-subtitle: macOS Native Edition — Version 1.5
+subtitle: macOS Native Edition — Version 1.6
 cover: ../03_combat.png
 cover_alt: Planetoid combat in Hi-Res
 palette: 5D1F2E 9E3A52 F7E2E8
