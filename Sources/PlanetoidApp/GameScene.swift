@@ -874,8 +874,11 @@ final class GameScene {
         } else {
             h.sprite("logo", x: W / 2, y: ly, w: logoW, h: logoH)
         }
-        h.text("DEFEND THE COLONY  ·  SAVE THE FALLEN  ·  HOLD THE SKY", x: W / 2, y: ly - logoH * 0.62, size: 16 * s, style: isRetro ? .mono : .body,
-               align: .center, color: color(0.75, 0.95, 0.85), tracking: 4 * s)
+        // Each line of text on its own translucent black, so the stars and mountains don't run through it.
+        let textStyle: FontStyle = isRetro ? .mono : .body
+        let tag = "DEFEND THE COLONY  ·  SAVE THE FALLEN  ·  HOLD THE SKY", tagY = ly - logoH * 0.62
+        TitlePanel.line(into: &h, cx: W / 2, y: tagY, width: h.textWidth(tag, size: 16 * s, style: textStyle, tracking: 4 * s), size: 16 * s, scale: s, style: panel)
+        h.text(tag, x: W / 2, y: tagY, size: 16 * s, style: textStyle, align: .center, color: color(0.75, 0.95, 0.85), tracking: 4 * s)
 
         // A warden chasing a snatcher across the top
         let retro = isRetro
@@ -899,8 +902,12 @@ final class GameScene {
         }
 
         let blink: Float = Int(time * 2) % 2 == 0 ? 1 : 0.55
-        h.glowText("PRESS SPACE OR F1 TO PLAY", x: W / 2, y: H * 0.40, size: 25 * s, style: isRetro ? .mono : .display, color: gold * blink,
+        let press = "PRESS SPACE OR F1 TO PLAY", pressStyle: FontStyle = isRetro ? .mono : .display
+        TitlePanel.line(into: &h, cx: W / 2, y: H * 0.40, width: h.textWidth(press, size: 25 * s, style: pressStyle, tracking: 3 * s), size: 25 * s, scale: s, style: panel)
+        h.glowText(press, x: W / 2, y: H * 0.40, size: 25 * s, style: pressStyle, color: gold * blink,
                    glowStrength: retro ? 0 : 0.3, tracking: 3 * s)
+        let shown = min(scores.entries.count, 3)
+        if shown > 0 { TitlePanel.rows(into: &h, cx: W / 2, first: H * 0.31, last: H * 0.31 - Float(shown - 1) * 28 * s, width: 308 * s, scale: s, style: panel) }
         for (i, e) in scores.entries.prefix(3).enumerated() {
             let y = H * 0.31 - Float(i) * 28 * s
             let c = lastPlacedRank == i ? color(1, 0.9, 0.4) : color(0.85, 0.92, 0.95)
@@ -908,9 +915,15 @@ final class GameScene {
             h.text(e.initials, x: W / 2 - 90 * s, y: y, size: 18 * s, style: .mono, color: c)
             h.text("\(e.score)", x: W / 2 + 130 * s, y: y, size: 18 * s, style: .mono, align: .right, color: c)
         }
-        h.text("F5 HIGH SCORES   ·   F6 CONTROLS   ·   F7 SCORING", x: W / 2, y: H * 0.07, size: 14 * s, style: isRetro ? .mono : .body, align: .center,
+        let hint = "F5 HIGH SCORES   ·   F6 CONTROLS   ·   F7 SCORING"
+        TitlePanel.line(into: &h, cx: W / 2, y: H * 0.07, width: h.textWidth(hint, size: 14 * s, style: textStyle, tracking: 1 * s), size: 14 * s, scale: s, style: panel)
+        h.text(hint, x: W / 2, y: H * 0.07, size: 14 * s, style: textStyle, align: .center,
                color: grey, tracking: 1 * s)
     }
+
+    /// Behind title text: 70% black in Hi-Res; solid black in the BBC Micro picture, whose field is already
+    /// black, so stars and mountains stop cleanly at the panel's edge.
+    private var panel: TitlePanel.Style { .standard(bbc: isRetro) }
 
     private func pageTitle(_ title: String, into h: inout SpriteBatch, W: Float, H: Float) {
         let s = H / 768
