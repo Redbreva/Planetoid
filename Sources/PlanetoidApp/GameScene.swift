@@ -274,8 +274,9 @@ final class GameScene {
     private func updateTitle(_ dt: Double) {
         camX += 90 * dt
         let m = input.menu()
-        if page != .none, m.back { page = .none; audio.menuMove(); return }
-        if m.confirm {
+        // A click counts only with MOUSE chosen on F8.
+        if page != .none, m.back || input.mouseClicked { page = .none; audio.menuMove(); return }
+        if m.confirm || input.mouseClicked {
             page = .none
             audio.menuSelect()
             startGame()
@@ -903,7 +904,8 @@ final class GameScene {
         }
 
         let blink: Float = Int(time * 2) % 2 == 0 ? 1 : 0.55
-        let press = "PRESS SPACE OR F1 TO PLAY", pressStyle: FontStyle = isRetro ? .mono : .display
+        let press = controllerSession.isMouseActive ? "PRESS SPACE, F1 OR CLICK TO PLAY" : "PRESS SPACE OR F1 TO PLAY"
+        let pressStyle: FontStyle = isRetro ? .mono : .display
         TitlePanel.line(into: &h, cx: W / 2, y: H * 0.40, width: h.textWidth(press, size: 25 * s, style: pressStyle, tracking: 3 * s), size: 25 * s, scale: s, style: panel)
         h.glowText(press, x: W / 2, y: H * 0.40, size: 25 * s, style: pressStyle, color: gold * blink,
                    glowStrength: retro ? 0 : 0.3, tracking: 3 * s)

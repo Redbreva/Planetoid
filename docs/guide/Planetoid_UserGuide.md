@@ -1,6 +1,6 @@
 ---
 title: Planetoid
-subtitle: macOS Native Edition — Version 1.6
+subtitle: macOS Native Edition — Version 1.7
 cover: ../03_combat.png
 cover_alt: Planetoid combat in Hi-Res
 palette: 5D1F2E 9E3A52 F7E2E8
@@ -76,7 +76,7 @@ The keyboard always works. On the title screen or while paused, press **F8** to 
 
 | Action | Keyboard | Mouse / Trackpad (F8 MOUSE) | DualSense / Xbox (F8 JOYSTICK) |
 |---|---|---|---|
-| Start | Space, Return, or F1 | — | ✕ / A |
+| Start | Space, Return, or F1 | Click the picture | ✕ / A |
 | Turn & thrust | ← / → or A / D | Pointer left or right of centre | Left stick or D-pad |
 | Climb & dive | ↑ / ↓ or W / S | Pointer height | Left stick or D-pad |
 | Fire | Space, Return, or J | Click and hold | R2, ✕, □, or R1 / RT, A, X, or RB |
