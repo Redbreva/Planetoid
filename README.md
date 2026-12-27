@@ -164,10 +164,16 @@ Make release packages (DMG, zip, checksums in `~/Developer/Builds/Planetoid/dist
 ./package_release.sh 1.7
 ```
 
+### In a browser
+
+`Web` builds the same game for a web browser, from the same source: see [Web/README.md](Web/README.md). It is not part of the
+Mac downloads, and the Mac app doesn't need it.
+
 ## Project Structure
 
 | Path | What |
 |---|---|
+| `Web/` | The browser version: its own shaders and settings; the rest is shared, in BBCGameKit |
 | `Sources/PlanetoidCore/World.swift` | Wrap-around ground profile and distance field |
 | `Sources/PlanetoidCore/Game.swift` | Ship, lasers, enemies, colonists, waves and scoring |
 | `Sources/PlanetoidApp/Renderer.swift`, `Shaders.swift` | Metal pipeline and shaders |
