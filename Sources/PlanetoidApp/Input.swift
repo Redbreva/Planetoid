@@ -326,7 +326,7 @@ final class InputManager {
 
     /// Per-frame feedback: engine rumble, light bar colour, adaptive trigger resistance.
     func updateFeedback(thrust: Float, fuelFraction: Float, alarm: Bool, time: Double, active: Bool) {
-        let rumble = active ? thrust * 0.12 : 0
+        let rumble = active && controllerEnabled ? thrust * 0.12 : 0
         if abs(rumble - lastThrustRumble) > 0.02, let p = thrustPlayer {
             lastThrustRumble = rumble
             try? p.sendParameters([CHHapticDynamicParameter(parameterID: .hapticIntensityControl, value: rumble, relativeTime: 0)],

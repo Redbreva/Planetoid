@@ -4,6 +4,8 @@ export default {
   stepRight: 60, mouseRight: 60, stickRight: 60,
   // How long the ship has to brake, turn and get there when the mouse crosses to its other side.
   mouseTurn: 2500,
+  // The engine is felt while it thrusts.
+  hums: { on: 'pad.axes[0] = 1', off: 'pad.axes[0] = 0' },
   // Most of the sky is empty, so there is something to hit.
   beforeFiring: 'webGame.game.test_set(1, 0)',
   // Before the ship is left to its fate: hives to shoot until the score beats the lowest in the table, then collisions.

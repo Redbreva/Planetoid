@@ -1,6 +1,6 @@
 ---
 title: Planetoid
-subtitle: macOS Native Edition — Version 1.7
+subtitle: macOS Native Edition — Version 1.8
 cover: ../03_combat.png
 cover_alt: Planetoid combat in Hi-Res
 palette: 5D1F2E 9E3A52 F7E2E8
@@ -72,7 +72,7 @@ The game fills a fixed **4:3 picture (1024 × 768)** above a strip of twelve red
 
 # Controls & Game Controllers
 
-The keyboard always works. On the title screen or while paused, press **F8** to choose **KEYS**, **MOUSE**, or **JOYSTICK** (DualSense / Xbox). Flicking opposite your travel direction performs an **air-brake hover** before turning around so you can engage attackers cleanly. If a controller disconnects or runs flat mid-game, **Planetoid pauses automatically** — reconnect to resume on controller, or keep playing on keyboard. A non-blocking low-battery banner appears at **20% or below**. You can also pause or end a game from the **Game** menu in the macOS menu bar.
+The keyboard always works. On the title screen or while paused, press **F8** to choose **KEYS**, **MOUSE**, or **JOYSTICK** (DualSense / Xbox). With **JOYSTICK**, a controller that can rumble does so faintly with the engine, and harder for shots and explosions. Flicking opposite your travel direction performs an **air-brake hover** before turning around so you can engage attackers cleanly. If a controller disconnects or runs flat mid-game, **Planetoid pauses automatically** — reconnect to resume on controller, or keep playing on keyboard. A non-blocking low-battery banner appears at **20% or below**. You can also pause or end a game from the **Game** menu in the macOS menu bar.
 
 | Action | Keyboard | Mouse / Trackpad (F8 MOUSE) | DualSense / Xbox (F8 JOYSTICK) |
 |---|---|---|---|
